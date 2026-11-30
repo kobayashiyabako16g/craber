@@ -10,7 +10,7 @@
 //! The tokenizer runs over the whole script first, so a `;` inside a string or a
 //! `$$` function body never ends a statement early.
 
-use craber_core::{Diagnostic, Dialect, Outcome};
+use craber_core::{Diagnostic, Dialect};
 use sqlparser::ast::Statement;
 use sqlparser::keywords::Keyword;
 use sqlparser::parser::{Parser, ParserError};
@@ -20,24 +20,19 @@ use crate::dialect::sqlparser_dialect;
 
 /// The statements of `sql` that parsed, in order.
 ///
-/// A skipped statement that could have changed the diagram is a warning on
-/// `outcome`; the rest are skipped quietly. Only a script that does not
-/// tokenize, or of which not one statement parsed, is an error.
-pub(crate) fn read<T>(sql: &str, dialect: Dialect, outcome: &mut Outcome<T>) -> Vec<Statement> {
+/// A skipped statement that could have changed the diagram is pushed onto
+/// `warnings`; the rest are skipped quietly. Only a script that does not
+/// tokenize, or of which not one statement parsed, is an `Err` — and
+/// `warnings` keeps what was pushed before that was known, for a caller that
+/// goes on without this script.
+pub(crate) fn read(
+    sql: &str,
+    dialect: Dialect,
+    warnings: &mut Vec<Diagnostic>,
+) -> Result<Vec<Statement>, ParserError> {
     let parser_dialect = sqlparser_dialect(dialect);
-    let fail = |outcome: &mut Outcome<T>, error: ParserError| {
-        outcome.push(Diagnostic::error(format!(
-            "could not parse SQL as {dialect}: {error}"
-        )));
-    };
 
-    let tokens = match Tokenizer::new(parser_dialect.as_ref(), sql).tokenize_with_location() {
-        Ok(tokens) => tokens,
-        Err(error) => {
-            fail(outcome, error.into());
-            return Vec::new();
-        }
-    };
+    let tokens = Tokenizer::new(parser_dialect.as_ref(), sql).tokenize_with_location()?;
     let mut parser =
         Parser::new(parser_dialect.as_ref()).with_tokens_with_locations(tokens.clone());
 
@@ -74,7 +69,7 @@ pub(crate) fn read<T>(sql: &str, dialect: Dialect, outcome: &mut Outcome<T>) -> 
                 .and_then(|line| sql.lines().nth(line.checked_sub(1)?))
                 .unwrap_or_default()
                 .trim();
-            outcome.push(
+            warnings.push(
                 Diagnostic::warning("statement could not be parsed and was skipped")
                     .with_context(format!("line {line}: {text}")),
             );
@@ -83,12 +78,10 @@ pub(crate) fn read<T>(sql: &str, dialect: Dialect, outcome: &mut Outcome<T>) -> 
         seek(&mut parser, skip(&tokens, head));
     }
 
-    if statements.is_empty()
-        && let Some(error) = first_error
-    {
-        fail(outcome, error);
+    match first_error {
+        Some(error) if statements.is_empty() => Err(error),
+        _ => Ok(statements),
     }
-    statements
 }
 
 /// The first token from `start` that is not whitespace or a comment.

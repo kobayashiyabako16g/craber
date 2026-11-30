@@ -74,10 +74,8 @@ fn from_file(path: &Path, input: &Input) -> Result<Outcome<Schema>> {
         .file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or("schema");
-    let outcome = craber_parser::parse(&sql, input.dialect, name);
-
-    refuse_on_errors(&outcome, &format!("could not read {}", path.display()))?;
-    Ok(outcome)
+    craber_parser::parse(&sql, input.dialect, name)
+        .with_context(|| format!("could not read {}", path.display()))
 }
 
 /// Every `.sql` file beneath `dir`, read as one script in order of their paths
@@ -102,10 +100,8 @@ fn from_directory(dir: &Path, input: &Input) -> Result<Outcome<Schema>> {
     }
 
     let name = dir.file_name().and_then(|s| s.to_str()).unwrap_or("schema");
-    let outcome = craber_parser::parse_files(&sources, input.dialect, name);
-
-    refuse_on_errors(&outcome, &format!("could not read {}", dir.display()))?;
-    Ok(outcome)
+    craber_parser::parse_files(&sources, input.dialect, name)
+        .with_context(|| format!("could not read {}", dir.display()))
 }
 
 /// Connect and read the schema.
@@ -116,22 +112,6 @@ fn from_directory(dir: &Path, input: &Input) -> Result<Outcome<Schema>> {
 /// which file it could not read.
 fn from_dsn(dsn: &str, input: &Input) -> Result<Outcome<Schema>> {
     let dialect = input.dialect;
-    let outcome = craber_introspect::introspect(dsn, dialect)
-        .with_context(|| format!("reading the {dialect} database"))?;
-
-    refuse_on_errors(&outcome, &format!("could not read the {dialect} database"))?;
-    Ok(outcome)
-}
-
-/// Give up when the source produced error-severity diagnostics, listing them
-/// under `what`.
-///
-/// Warnings do not come through here. A schema CrabER could only partly read is
-/// still a diagram worth drawing, and the warnings are reported alongside it —
-/// an error is the case where there is nothing worth showing.
-pub(crate) fn refuse_on_errors<T>(outcome: &Outcome<T>, what: &str) -> Result<()> {
-    if outcome.has_errors() {
-        bail!("{what}:\n  {}", outcome.errors().join("\n  "));
-    }
-    Ok(())
+    craber_introspect::introspect(dsn, dialect)
+        .with_context(|| format!("reading the {dialect} database"))
 }

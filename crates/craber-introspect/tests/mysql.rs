@@ -60,7 +60,9 @@ fn introspect(db: &Database) -> Schema {
 fn introspecting_the_dump_agrees_with_parsing_it() {
     let db = start(&dump());
     let live = introspect(&db);
-    let parsed = craber_parser::parse(&dump(), Dialect::MySql, "dump").value;
+    let parsed = craber_parser::parse(&dump(), Dialect::MySql, "dump")
+        .expect("the dump parses")
+        .value;
 
     assert_eq!(shape(&live), shape(&parsed));
 }
@@ -101,7 +103,9 @@ fn a_column_keeps_the_full_type_the_dump_declared() {
 fn a_literal_default_is_quoted_back_into_an_expression() {
     let db = start(&dump());
     let live = introspect(&db);
-    let parsed = craber_parser::parse(&dump(), Dialect::MySql, "dump").value;
+    let parsed = craber_parser::parse(&dump(), Dialect::MySql, "dump")
+        .expect("the dump parses")
+        .value;
 
     let default = |schema: &Schema, column: &str| {
         schema

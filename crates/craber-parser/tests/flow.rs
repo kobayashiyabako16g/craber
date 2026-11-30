@@ -1,9 +1,9 @@
 use craber_core::Dialect;
-use craber_core::{Outcome, Severity, StepKind, Workflow};
+use craber_core::{Outcome, StepKind, Workflow};
 use craber_parser::parse_flow;
 
 fn postgres(sql: &str) -> Outcome<Workflow> {
-    parse_flow(sql, Dialect::Postgres, "test")
+    parse_flow(sql, Dialect::Postgres, "test").expect("the script parses")
 }
 
 /// `table: access [columns]` per touch, which is what a test wants to say.
@@ -130,13 +130,11 @@ fn ddl_and_other_statements_are_warned_about_and_skipped() {
     let outcome = postgres("BEGIN; CREATE TABLE t (id int); SELECT * FROM t; COMMIT;");
     assert_eq!(outcome.value.steps.len(), 1);
     assert_eq!(outcome.diagnostics.len(), 1, "BEGIN/COMMIT are not news");
-    assert_eq!(outcome.diagnostics[0].severity, Severity::Warning);
 }
 
 #[test]
 fn unparseable_sql_is_an_error() {
-    let outcome = postgres("SELEC nonsense");
-    assert!(outcome.has_errors());
+    assert!(parse_flow("SELEC nonsense", Dialect::Postgres, "test").is_err());
 }
 
 /// `table.column kind text` per value, in the order the statement names them.

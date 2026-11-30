@@ -71,10 +71,12 @@ checks those, which is what `.claude/skills/ui-check` is for.
 ## Parsing is allowed to fail partially
 
 Real schemas contain syntax CrabER does not handle. The parser returns an
-`Outcome<Schema>` — a schema *plus* a list of `Diagnostic`s — rather than a
-`Result`, so an unreadable statement produces a warning and a slightly
-incomplete diagram instead of no diagram at all. When you add coverage for new
-syntax, keep that shape: warn and continue, never bail.
+`Outcome<Schema>` — a schema *plus* a list of `Diagnostic`s, all of them
+warnings — so an unreadable statement produces a warning and a slightly
+incomplete diagram instead of no diagram at all. The `Result` around it is for
+the one case with nothing to draw: a source not one statement of which could
+be read. When you add coverage for new syntax, keep that shape: warn and
+continue, never bail.
 
 ## Commits and pull requests
 

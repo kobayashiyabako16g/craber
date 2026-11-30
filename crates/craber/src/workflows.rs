@@ -8,7 +8,6 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 use craber_core::{Diagnostic, Dialect, Outcome, SchemaIndex, Workflow};
 
-use crate::pipeline::refuse_on_errors;
 use crate::sql_files;
 
 /// One workflow file, and the name it plays under.
@@ -67,8 +66,8 @@ pub(crate) fn read(
     let WorkflowFile { path, name } = file;
     let sql = std::fs::read_to_string(path)
         .with_context(|| format!("reading workflow file {}", path.display()))?;
-    let mut outcome = craber_parser::parse_flow(&sql, dialect, name);
-    refuse_on_errors(&outcome, &format!("could not read {}", path.display()))?;
+    let mut outcome = craber_parser::parse_flow(&sql, dialect, name)
+        .with_context(|| format!("could not read {}", path.display()))?;
 
     let mut missing: Vec<String> = Vec::new();
     for step in &outcome.value.steps {

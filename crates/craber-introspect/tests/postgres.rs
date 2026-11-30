@@ -66,7 +66,9 @@ fn introspect(db: &Database) -> Schema {
 fn introspecting_tiny_sql_agrees_with_parsing_it() {
     let db = start(&tiny_sql());
     let live = introspect(&db);
-    let parsed = craber_parser::parse(&tiny_sql(), Dialect::Postgres, "tiny").value;
+    let parsed = craber_parser::parse(&tiny_sql(), Dialect::Postgres, "tiny")
+        .expect("the fixture parses")
+        .value;
 
     assert_eq!(shape(&live), shape(&parsed));
 }
@@ -143,7 +145,9 @@ fn comments_and_referential_actions_come_across() {
 fn the_known_divergences_are_these_and_only_these() {
     let db = start(&tiny_sql());
     let live = introspect(&db);
-    let parsed = craber_parser::parse(&tiny_sql(), Dialect::Postgres, "tiny").value;
+    let parsed = craber_parser::parse(&tiny_sql(), Dialect::Postgres, "tiny")
+        .expect("the fixture parses")
+        .value;
 
     let data_type = |schema: &Schema, table: &str, column: &str| {
         schema

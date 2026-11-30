@@ -24,7 +24,7 @@ mod milestone;
 mod normalize;
 mod theme;
 
-pub use diagnostic::{Diagnostic, Outcome, Severity};
+pub use diagnostic::{Diagnostic, Outcome};
 pub use dialect::{Dialect, UnknownDialect};
 pub use filter::{Filter, FilterError};
 pub use flow::{
