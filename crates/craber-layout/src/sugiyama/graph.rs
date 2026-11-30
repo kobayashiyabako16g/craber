@@ -58,7 +58,7 @@ pub(super) fn components(nodes: usize, arcs: &Arcs) -> Vec<Vec<usize>> {
 
 /// Stages 1 and 2: break cycles, assign layers, and split long edges.
 pub(super) fn layered(schema: &Schema, members: &[usize], arcs: &Arcs) -> Layered {
-    let mut local = vec![usize::MAX; schema.tables.len()];
+    let mut local = vec![usize::MAX; schema.tables().len()];
     for (i, &table) in members.iter().enumerate() {
         local[table] = i;
     }

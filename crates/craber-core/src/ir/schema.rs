@@ -19,6 +19,14 @@ pub const SCHEMA_VERSION: u32 = 3;
 pub const SCHEMA_FILE: &str = "schema.json";
 
 /// A whole database, normalized. The root of `schema.json`.
+///
+/// `tables` and `enums` are read through [`tables`](Self::tables) and
+/// [`enums`](Self::enums) and cannot be changed from outside this crate. A
+/// schema with tables in it comes from [`SchemaDraft::finish`](crate::SchemaDraft::finish)
+/// and nowhere else, so every one a caller can hold has been through the pass
+/// that fills in the relationship ends and resolves the references — and stays
+/// that way, because the only things that can still change the set of tables
+/// ([`Filter`](crate::Filter)) redo the part that depends on it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -26,11 +34,13 @@ pub struct Schema {
     pub schema_version: u32,
     /// Display name for the diagram — the database name, or the input filename.
     pub name: String,
-    pub tables: Vec<Table>,
-    pub enums: Vec<EnumType>,
+    pub(crate) tables: Vec<Table>,
+    pub(crate) enums: Vec<EnumType>,
 }
 
 impl Schema {
+    /// A schema with nothing in it. One with tables is a
+    /// [`SchemaDraft`](crate::SchemaDraft), finished.
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             schema_version: SCHEMA_VERSION,
@@ -62,9 +72,23 @@ impl Schema {
         self.tables.get(id.index())
     }
 
-    /// [`get`](Self::get), to change it.
-    pub fn get_mut(&mut self, id: crate::TableId) -> Option<&mut Table> {
-        self.tables.get_mut(id.index())
+    pub fn tables(&self) -> &[Table] {
+        &self.tables
+    }
+
+    pub fn enums(&self) -> &[EnumType] {
+        &self.enums
+    }
+
+    /// Put the table at `index` of [`tables`](Self::tables) on the canvas.
+    ///
+    /// The one thing about a finished schema a layout is for changing.
+    ///
+    /// # Panics
+    ///
+    /// If there is no such table.
+    pub fn place(&mut self, index: usize, position: Position) {
+        self.tables[index].position = Some(position);
     }
 }
 
@@ -83,9 +107,8 @@ pub struct Table {
     /// [`qualified_name`](Self::qualified_name). The web app keys its nodes by
     /// it and never works it out for itself.
     ///
-    /// Derived, so it is written by [`link`](crate::link()) — which
-    /// [`normalize`](crate::normalize()) and [`Filter`](crate::Filter) both end
-    /// with — rather than by whoever builds the table.
+    /// Derived, so it is written when a draft is finished, and again by
+    /// [`Filter`](crate::Filter), rather than by whoever builds the table.
     pub id: String,
     /// The namespace (`public`, `dbo`, …). Absent for dialects without one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -254,7 +277,7 @@ pub struct ForeignKey {
     /// The [`Table::id`] that name means in this schema, or absent when it
     /// means none or more than one — in which case no line is drawn.
     ///
-    /// Written by [`link`](crate::link()), by the one rule there is for it
+    /// Written when a draft is finished, by the one rule there is for it
     /// ([`SchemaIndex::resolve`](crate::SchemaIndex::resolve)), so that a
     /// reader of the file follows an id instead of resolving names again.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -283,7 +306,7 @@ impl ForeignKey {
     ///
     /// [`cardinality`](Self::cardinality) and [`optional`](Self::optional) are
     /// filled in by
-    /// [`normalize`](crate::normalize()),
+    /// [`SchemaDraft::finish`](crate::SchemaDraft::finish),
     /// which needs the whole table — the FK's own columns decide both, and
     /// neither is knowable from the constraint alone. Every producer builds
     /// keys through here and lets that pass finish them, which is what stops

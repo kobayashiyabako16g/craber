@@ -2,10 +2,10 @@
 //! and the WASM demo all parse this shape, so a change here is a breaking
 //! change and should have to be reviewed as one.
 
-use craber_core::{Action, Column, ForeignKey, Position, Schema, Table, TableRef, normalize};
+use craber_core::{Action, Column, ForeignKey, Position, Schema, SchemaDraft, Table, TableRef};
 
 fn sample() -> Schema {
-    let mut schema = Schema::new("shop");
+    let mut draft = SchemaDraft::new("shop");
 
     let mut users = Table::new("users");
     users.schema = Some("public".into());
@@ -40,10 +40,10 @@ fn sample() -> Schema {
     }];
     orders.position = Some(Position::new(320.0, 180.0));
 
-    schema.tables = vec![users, orders];
-    let diagnostics = normalize(&mut schema);
-    assert!(diagnostics.is_empty(), "{diagnostics:?}");
-    schema
+    draft.tables = vec![users, orders];
+    let outcome = draft.finish();
+    assert!(outcome.diagnostics.is_empty(), "{:?}", outcome.diagnostics);
+    outcome.value
 }
 
 #[test]

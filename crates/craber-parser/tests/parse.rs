@@ -168,7 +168,7 @@ fn reads_enum_types_and_comments() {
          COMMENT ON TABLE public.orders IS 'One per checkout.';
          COMMENT ON COLUMN public.orders.status IS 'Where it is in the flow.';",
     );
-    let status = &outcome.value.enums[0];
+    let status = &outcome.value.enums()[0];
     assert_eq!(status.schema.as_deref(), Some("public"));
     assert_eq!(status.name, "order_status");
     assert_eq!(status.values, ["pending", "paid"]);
@@ -192,7 +192,7 @@ fn statements_about_unknown_tables_are_ignored() {
          CREATE INDEX audit_at_idx ON public.audit (at);
          COMMENT ON TABLE public.audit IS 'not a table CrabER knows';",
     );
-    assert_eq!(outcome.value.tables.len(), 1);
+    assert_eq!(outcome.value.tables().len(), 1);
     assert!(outcome.diagnostics.is_empty(), "{:?}", outcome.diagnostics);
 }
 
@@ -202,7 +202,7 @@ fn unsupported_statements_warn_but_do_not_lose_the_schema() {
         "CREATE TABLE users (id bigint PRIMARY KEY, nickname text);
          ALTER TABLE ONLY users ALTER COLUMN nickname SET NOT NULL;",
     );
-    assert_eq!(outcome.value.tables.len(), 1);
+    assert_eq!(outcome.value.tables().len(), 1);
     assert_eq!(outcome.diagnostics.len(), 1);
 }
 
@@ -350,7 +350,7 @@ fn a_table_defined_twice_keeps_its_first_definition() {
     );
     let users: Vec<_> = outcome
         .value
-        .tables
+        .tables()
         .iter()
         .filter(|t| t.name == "users")
         .collect();
@@ -472,7 +472,7 @@ fn sqlite_internal_tables_stay_out_of_the_diagram() {
          CREATE TABLE IF NOT EXISTS \"authors\" (\"id\" integer PRIMARY KEY AUTOINCREMENT NOT NULL);",
     );
     assert!(outcome.diagnostics.is_empty(), "{:?}", outcome.diagnostics);
-    let names: Vec<_> = outcome.value.tables.iter().map(|t| &t.name).collect();
+    let names: Vec<_> = outcome.value.tables().iter().map(|t| &t.name).collect();
     assert_eq!(names, ["authors"]);
 }
 
@@ -481,7 +481,7 @@ fn sqlite_internal_tables_stay_out_of_the_diagram() {
 #[test]
 fn a_sqlite_prefixed_table_survives_in_another_dialect() {
     let outcome = postgres("CREATE TABLE sqlite_sequence (name text, seq bigint);");
-    assert_eq!(outcome.value.tables.len(), 1);
+    assert_eq!(outcome.value.tables().len(), 1);
 }
 
 /// `INTEGER PRIMARY KEY` is SQLite's rowid alias, and column-level `REFERENCES`
@@ -657,7 +657,7 @@ fn a_semicolon_inside_a_function_body_does_not_end_the_statement() {
          CREATE TABLE a (id int PRIMARY KEY);",
     );
     assert!(outcome.diagnostics.is_empty(), "{:?}", outcome.diagnostics);
-    assert_eq!(outcome.value.tables.len(), 1);
+    assert_eq!(outcome.value.tables().len(), 1);
 }
 
 #[test]
@@ -709,7 +709,7 @@ fn a_file_that_cannot_be_read_is_an_error_only_when_none_can() {
 
     let outcome =
         parse_files(&[readable, unreadable.clone()], Dialect::Postgres, "s").expect("one parses");
-    assert_eq!(outcome.value.tables.len(), 1);
+    assert_eq!(outcome.value.tables().len(), 1);
     assert_eq!(outcome.diagnostics[0].context.as_deref(), Some("b.sql"));
 
     let error = parse_files(&[unreadable], Dialect::Postgres, "s").unwrap_err();

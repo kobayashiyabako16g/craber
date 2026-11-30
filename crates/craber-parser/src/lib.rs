@@ -19,7 +19,7 @@ mod translate;
 
 use std::fmt;
 
-use craber_core::{Diagnostic, Dialect, Outcome, Schema, SchemaIndex, Workflow};
+use craber_core::{Diagnostic, Dialect, Outcome, Schema, SchemaDraft, SchemaIndex, Workflow};
 use sqlparser::ast::Statement;
 use sqlparser::parser::Parser;
 
@@ -81,11 +81,10 @@ pub fn parse(
     dialect: Dialect,
     name: impl Into<String>,
 ) -> Result<Outcome<Schema>, ParseError> {
-    let mut outcome = Outcome::new(Schema::new(name));
+    let mut outcome = Outcome::new(SchemaDraft::new(name));
     let statements = statements::read(sql, dialect, &mut outcome.diagnostics)
         .map_err(|error| ParseError::one(dialect, &error))?;
-    translate_all(&statements, dialect, &mut outcome);
-    Ok(outcome)
+    Ok(translate_all(&statements, dialect, outcome))
 }
 
 /// Parse several DDL scripts — a directory of migrations, say — into one
@@ -107,7 +106,7 @@ pub fn parse_files(
     dialect: Dialect,
     name: impl Into<String>,
 ) -> Result<Outcome<Schema>, ParseError> {
-    let mut outcome = Outcome::new(Schema::new(name));
+    let mut outcome = Outcome::new(SchemaDraft::new(name));
 
     let mut statements = Vec::new();
     let mut failures = Vec::new();
@@ -135,24 +134,34 @@ pub fn parse_files(
         return Err(ParseError { dialect, failures });
     }
 
-    translate_all(&statements, dialect, &mut outcome);
-    Ok(outcome)
+    Ok(translate_all(&statements, dialect, outcome))
 }
 
-/// Turn the statements that were read into the schema on `outcome`.
-fn translate_all(statements: &[Statement], dialect: Dialect, outcome: &mut Outcome<Schema>) {
+/// Turn the statements that were read into the schema, adding what that
+/// raised to what reading them already did.
+fn translate_all(
+    statements: &[Statement],
+    dialect: Dialect,
+    mut outcome: Outcome<SchemaDraft>,
+) -> Outcome<Schema> {
     // Two passes: define tables and types, then apply the statements that
     // amend them. See `translate` for why the order matters.
     for statement in statements {
-        translate::define(statement, dialect, outcome);
+        translate::define(statement, dialect, &mut outcome);
     }
-    let index = SchemaIndex::build(&outcome.value);
+    // Built once between the passes: the second never adds a table.
+    let index = SchemaIndex::over(&outcome.value.tables);
     for statement in statements {
-        translate::amend(statement, &index, outcome);
+        translate::amend(statement, &index, &mut outcome);
     }
 
-    let diagnostics = craber_core::normalize(&mut outcome.value);
-    outcome.diagnostics.extend(diagnostics);
+    let (draft, mut diagnostics) = outcome.into_parts();
+    let (schema, dropped) = draft.finish().into_parts();
+    diagnostics.extend(dropped);
+    Outcome {
+        value: schema,
+        diagnostics,
+    }
 }
 
 /// Parse a script of DML into a workflow, one step per statement.

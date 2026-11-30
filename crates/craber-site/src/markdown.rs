@@ -15,12 +15,12 @@ use craber_core::{Action, Cardinality, Column, ForeignKey, Schema, Table, TableI
 
 pub(crate) fn encode(schema: &Schema) -> String {
     let mut out = format!("# {}\n", schema.name);
-    for table in &schema.tables {
+    for table in schema.tables() {
         write_table(&mut out, table);
     }
-    if !schema.enums.is_empty() {
+    if !schema.enums().is_empty() {
         out.push_str("\n## Enums\n\n");
-        for enumeration in &schema.enums {
+        for enumeration in schema.enums() {
             let name = match enumeration.schema.as_deref() {
                 Some(schema) if !schema.is_empty() => format!("{schema}.{}", enumeration.name),
                 _ => enumeration.name.clone(),
@@ -149,9 +149,11 @@ fn cell(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::encode;
-    use craber_core::{Action, Column, EnumType, ForeignKey, Schema, Table, TableIndex, TableRef};
+    use craber_core::{
+        Action, Column, EnumType, ForeignKey, Schema, SchemaDraft, Table, TableIndex, TableRef,
+    };
 
-    fn shop() -> Schema {
+    fn draft() -> SchemaDraft {
         let mut users = Table::new("users");
         users.columns = vec![Column::new("id", "bigint"), Column::new("email", "text")];
         users.columns[0].nullable = false;
@@ -169,9 +171,13 @@ mod tests {
                 .with_actions(Action::Cascade, Action::NoAction),
         ];
 
-        let mut schema = Schema::new("shop");
-        schema.tables = vec![users, orders];
-        schema
+        let mut draft = SchemaDraft::new("shop");
+        draft.tables = vec![users, orders];
+        draft
+    }
+
+    fn shop() -> Schema {
+        draft().finish().value
     }
 
     #[test]
@@ -182,7 +188,8 @@ mod tests {
             "{encoded}"
         );
         assert!(
-            encoded.contains("- (user_id) → users(id), on delete CASCADE, many-to-one\n"),
+            // `user_id` is nullable, so finishing the draft marks the key optional.
+            encoded.contains("- (user_id) → users(id), on delete CASCADE, many-to-one, optional\n"),
             "{encoded}"
         );
     }
@@ -211,19 +218,21 @@ mod tests {
 
     #[test]
     fn enums_list_their_values() {
-        let mut schema = shop();
-        schema.enums = vec![EnumType {
+        let mut draft = draft();
+        draft.enums = vec![EnumType {
             schema: Some("public".into()),
             name: "status".into(),
             values: vec!["paid".into(), "shipped".into()],
         }];
+        let schema = draft.finish().value;
         assert!(encode(&schema).contains("- public.status: paid, shipped\n"));
     }
 
     #[test]
     fn a_cell_cannot_break_the_table() {
-        let mut schema = shop();
-        schema.tables[0].columns[1].comment = Some("a | b\nc".into());
+        let mut draft = draft();
+        draft.tables[0].columns[1].comment = Some("a | b\nc".into());
+        let schema = draft.finish().value;
         assert!(encode(&schema).contains("| a \\| b c |"));
     }
 }

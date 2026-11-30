@@ -80,19 +80,19 @@ impl Default for SugiyamaLayout {
 
 impl Layout for SugiyamaLayout {
     fn apply(&self, schema: &mut Schema) {
-        if schema.tables.is_empty() {
+        if schema.tables().is_empty() {
             return;
         }
 
         let arcs = graph::arcs(schema);
-        let boxes: Vec<Placement> = graph::components(schema.tables.len(), &arcs)
+        let boxes: Vec<Placement> = graph::components(schema.tables().len(), &arcs)
             .iter()
             .map(|members| self.component(schema, members, &arcs))
             .collect();
 
         for (placement, (left, top)) in pack::pack(&boxes, self.component_gap) {
             for &(table, x, y) in &placement.tables {
-                schema.tables[table].position = Some(Position::new(left + x, top + y));
+                schema.place(table, Position::new(left + x, top + y));
             }
         }
     }

@@ -15,6 +15,7 @@ mod codegen;
 // rather than three.
 mod diagnostic;
 mod dialect;
+mod draft;
 mod filter;
 mod flow;
 mod geometry;
@@ -26,6 +27,7 @@ mod theme;
 
 pub use diagnostic::{Diagnostic, Outcome};
 pub use dialect::{Dialect, UnknownDialect};
+pub use draft::SchemaDraft;
 pub use filter::{Filter, FilterError};
 pub use flow::{
     Access, ColumnRef, ColumnValue, FLOWS_FILE, FLOWS_VERSION, Flows, Join, Step, StepKind, Touch,
@@ -38,5 +40,4 @@ pub use ir::{
     Schema, Table, TableIndex, TableRef,
 };
 pub use milestone::Milestone;
-pub use normalize::{link, normalize};
 pub use theme::{Chrome, Theme};

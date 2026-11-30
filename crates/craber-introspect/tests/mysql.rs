@@ -76,7 +76,7 @@ fn tables_are_not_qualified_with_the_database() {
     let db = start(&dump());
     let live = introspect(&db);
     assert_eq!(live.name, "test");
-    assert!(live.tables.iter().all(|t| t.schema.is_none()));
+    assert!(live.tables().iter().all(|t| t.schema.is_none()));
 }
 
 /// `COLUMN_TYPE`, not `DATA_TYPE`: the latter flattens these to `enum` and
@@ -209,6 +209,6 @@ fn views_are_not_tables() {
          CREATE VIEW named_people AS SELECT id, name FROM people WHERE name IS NOT NULL;",
     );
     let live = introspect(&db);
-    let names: Vec<&str> = live.tables.iter().map(|t| t.name.as_str()).collect();
+    let names: Vec<&str> = live.tables().iter().map(|t| t.name.as_str()).collect();
     assert_eq!(names, ["people"]);
 }

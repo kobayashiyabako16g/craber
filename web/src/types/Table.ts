@@ -13,9 +13,8 @@ export type Table = {
  * [`qualified_name`](Self::qualified_name). The web app keys its nodes by
  * it and never works it out for itself.
  *
- * Derived, so it is written by [`link`](crate::link()) — which
- * [`normalize`](crate::normalize()) and [`Filter`](crate::Filter) both end
- * with — rather than by whoever builds the table.
+ * Derived, so it is written when a draft is finished, and again by
+ * [`Filter`](crate::Filter), rather than by whoever builds the table.
  */
 id: string, 
 /**

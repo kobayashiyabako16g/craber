@@ -13,7 +13,7 @@ refTable: TableRef,
  * The [`Table::id`] that name means in this schema, or absent when it
  * means none or more than one — in which case no line is drawn.
  *
- * Written by [`link`](crate::link()), by the one rule there is for it
+ * Written when a draft is finished, by the one rule there is for it
  * ([`SchemaIndex::resolve`](crate::SchemaIndex::resolve)), so that a
  * reader of the file follows an id instead of resolving names again.
  */

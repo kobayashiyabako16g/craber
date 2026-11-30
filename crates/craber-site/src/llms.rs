@@ -16,7 +16,7 @@ pub(crate) const LLMS_FILE: &str = "llms.txt";
 /// under any base path without knowing it.
 pub(crate) fn llms_txt(schema: &Schema) -> String {
     let name = &schema.name;
-    let tables = schema.tables.len();
+    let tables = schema.tables().len();
     let plural = if tables == 1 { "" } else { "s" };
     format!(
         "# {name}\n\
@@ -34,12 +34,13 @@ pub(crate) fn llms_txt(schema: &Schema) -> String {
 #[cfg(test)]
 mod tests {
     use super::llms_txt;
-    use craber_core::{Schema, Table};
+    use craber_core::{SchemaDraft, Table};
 
     #[test]
     fn links_relatively_to_the_text_versions() {
-        let mut schema = Schema::new("shop");
-        schema.tables = vec![Table::new("users")];
+        let mut draft = SchemaDraft::new("shop");
+        draft.tables = vec![Table::new("users")];
+        let schema = draft.finish().value;
         let text = llms_txt(&schema);
         assert!(text.starts_with("# shop\n"), "{text}");
         assert!(text.contains("(1 table)"), "{text}");

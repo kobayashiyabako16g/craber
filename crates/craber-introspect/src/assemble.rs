@@ -9,7 +9,7 @@
 
 use std::collections::HashMap;
 
-use craber_core::{Action, Diagnostic, EnumType, Outcome, Schema, Table, TableRef};
+use craber_core::{Action, Diagnostic, EnumType, Outcome, Schema, SchemaDraft, Table, TableRef};
 
 /// A schema being read: the tables so far, the enums, and what went wrong.
 #[derive(Debug, Default)]
@@ -65,19 +65,14 @@ impl Catalog {
         })
     }
 
-    /// The finished schema.
-    ///
-    /// The [`normalize`](craber_core::normalize()) call is why this exists
-    /// rather than each backend building its own `Outcome`. It is what fills in
-    /// the crow's-foot ends and forces primary key columns `NOT NULL`;
-    /// `craber_parser::parse` ends with it too, and a
-    /// backend that forgot it would produce a diagram whose every relationship
-    /// reads many-to-one — wrong, but not wrong enough to look broken.
+    /// The finished schema, with what finishing it dropped added to what
+    /// reading it raised.
     pub(crate) fn finish(mut self, name: impl Into<String>) -> Outcome<Schema> {
-        let mut schema = Schema::new(name);
-        schema.tables = self.tables;
-        schema.enums = self.enums;
-        self.diagnostics.extend(craber_core::normalize(&mut schema));
+        let mut draft = SchemaDraft::new(name);
+        draft.tables = self.tables;
+        draft.enums = self.enums;
+        let (schema, dropped) = draft.finish().into_parts();
+        self.diagnostics.extend(dropped);
         Outcome {
             value: schema,
             diagnostics: self.diagnostics,

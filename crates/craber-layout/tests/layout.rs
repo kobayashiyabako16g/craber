@@ -7,12 +7,12 @@
 //! picture.
 
 use craber_core::node_size;
-use craber_core::{Column, ForeignKey, Schema, Table, TableRef};
+use craber_core::{Column, ForeignKey, Schema, SchemaDraft, Table, TableRef};
 use craber_layout::{Layout, SugiyamaLayout};
 
 /// `users <- orders <- order_items`, plus a table that relates to nothing.
-fn shop() -> Schema {
-    let mut schema = Schema::new("shop");
+fn shop() -> SchemaDraft {
+    let mut schema = SchemaDraft::new("shop");
     schema.tables = vec![
         table("users", &["id", "email"], &[]),
         table("orders", &["id", "user_id"], &[("user_id", "users", "id")]),
@@ -54,7 +54,8 @@ fn left(schema: &Schema, name: &str) -> f32 {
     schema.table(name).unwrap().position.unwrap().x
 }
 
-fn laid_out(mut schema: Schema) -> Schema {
+fn laid_out(draft: SchemaDraft) -> Schema {
+    let mut schema = draft.finish().value;
     SugiyamaLayout::default().apply(&mut schema);
     schema
 }
@@ -62,7 +63,7 @@ fn laid_out(mut schema: Schema) -> Schema {
 #[test]
 fn every_table_gets_a_position() {
     let schema = laid_out(shop());
-    assert!(schema.tables.iter().all(|t| t.position.is_some()));
+    assert!(schema.tables().iter().all(|t| t.position.is_some()));
 }
 
 #[test]
@@ -80,7 +81,7 @@ fn a_referenced_table_is_drawn_before_the_table_that_references_it() {
 fn nodes_never_overlap() {
     // A hub-and-spoke schema: one table everything points at, which is the
     // shape that pushes a layer widest and is where overlaps would show up.
-    let mut schema = Schema::new("hub");
+    let mut schema = SchemaDraft::new("hub");
     schema.tables.push(table("tenants", &["id"], &[]));
     for i in 0..40 {
         schema.tables.push(table(
@@ -94,7 +95,7 @@ fn nodes_never_overlap() {
 
 #[test]
 fn disconnected_tables_are_packed_without_overlapping() {
-    let mut schema = Schema::new("islands");
+    let mut schema = SchemaDraft::new("islands");
     for i in 0..30 {
         schema.tables.push(table(&format!("t{i}"), &["id"], &[]));
     }
@@ -102,14 +103,15 @@ fn disconnected_tables_are_packed_without_overlapping() {
 }
 
 fn assert_no_overlaps(schema: &Schema) {
-    let rects: Vec<_> = schema.tables.iter().map(rect).collect();
+    let rects: Vec<_> = schema.tables().iter().map(rect).collect();
     for (i, a) in rects.iter().enumerate() {
         for (j, b) in rects.iter().enumerate().skip(i + 1) {
             let overlaps = a.0 < b.2 && b.0 < a.2 && a.1 < b.3 && b.1 < a.3;
             assert!(
                 !overlaps,
                 "{} at {a:?} overlaps {} at {b:?}",
-                schema.tables[i].name, schema.tables[j].name
+                schema.tables()[i].name,
+                schema.tables()[j].name
             );
         }
     }
@@ -119,14 +121,14 @@ fn assert_no_overlaps(schema: &Schema) {
 /// one without breaking the cycle would not terminate.
 #[test]
 fn circular_foreign_keys_terminate_and_place_everything() {
-    let mut schema = Schema::new("cycle");
+    let mut schema = SchemaDraft::new("cycle");
     schema.tables = vec![
         table("a", &["id", "b_id"], &[("b_id", "b", "id")]),
         table("b", &["id", "c_id"], &[("c_id", "c", "id")]),
         table("c", &["id", "a_id"], &[("a_id", "a", "id")]),
     ];
     let schema = laid_out(schema);
-    assert!(schema.tables.iter().all(|t| t.position.is_some()));
+    assert!(schema.tables().iter().all(|t| t.position.is_some()));
     assert_no_overlaps(&schema);
 }
 
@@ -134,7 +136,7 @@ fn circular_foreign_keys_terminate_and_place_everything() {
 /// say about layering, and must not be mistaken for a cycle to break.
 #[test]
 fn a_self_reference_is_not_a_cycle() {
-    let mut schema = Schema::new("org");
+    let mut schema = SchemaDraft::new("org");
     schema.tables = vec![table(
         "employees",
         &["id", "manager_id"],
@@ -142,7 +144,7 @@ fn a_self_reference_is_not_a_cycle() {
     )];
     let schema = laid_out(schema);
     // One table, one layer, one column: the only sensible place for it.
-    let position = schema.tables[0].position.unwrap();
+    let position = schema.tables()[0].position.unwrap();
     assert!(position.x.abs() < f32::EPSILON && position.y.abs() < f32::EPSILON);
 }
 
@@ -152,7 +154,7 @@ fn a_self_reference_is_not_a_cycle() {
 fn layout_is_deterministic() {
     let first = laid_out(shop());
     let second = laid_out(shop());
-    let positions = |s: &Schema| -> Vec<_> { s.tables.iter().map(|t| t.position).collect() };
+    let positions = |s: &Schema| -> Vec<_> { s.tables().iter().map(|t| t.position).collect() };
     assert_eq!(positions(&first), positions(&second));
 }
 
@@ -161,7 +163,7 @@ fn layout_is_deterministic() {
 #[test]
 fn the_diagram_starts_at_the_origin() {
     let schema = laid_out(shop());
-    let corners = schema.tables.iter().map(|t| t.position.unwrap());
+    let corners = schema.tables().iter().map(|t| t.position.unwrap());
     let left = corners.clone().map(|p| p.x).fold(f32::MAX, f32::min);
     let top = corners.map(|p| p.y).fold(f32::MAX, f32::min);
     assert_eq!((left, top), (0.0, 0.0));
@@ -169,8 +171,8 @@ fn the_diagram_starts_at_the_origin() {
 
 #[test]
 fn an_empty_schema_is_not_an_error() {
-    let schema = laid_out(Schema::new("empty"));
-    assert!(schema.tables.is_empty(), "{:?}", schema.tables);
+    let schema = laid_out(SchemaDraft::new("empty"));
+    assert!(schema.tables().is_empty(), "{:?}", schema.tables());
 }
 
 /// Long edges are what make a layered drawing readable or not: an edge that
@@ -178,7 +180,7 @@ fn an_empty_schema_is_not_an_error() {
 /// be in the way.
 #[test]
 fn a_table_referenced_from_several_depths_still_leaves_room() {
-    let mut schema = Schema::new("deep");
+    let mut schema = SchemaDraft::new("deep");
     schema.tables = vec![
         table("root", &["id"], &[]),
         table("mid", &["id", "root_id"], &[("root_id", "root", "id")]),
@@ -194,7 +196,7 @@ fn a_table_referenced_from_several_depths_still_leaves_room() {
     // A guard against the layout silently collapsing every table onto one line,
     // which would satisfy every ordering assert above.
     let lowest = schema
-        .tables
+        .tables()
         .iter()
         .map(|t| t.position.unwrap().y)
         .fold(0.0_f32, f32::max);

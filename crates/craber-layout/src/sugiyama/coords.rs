@@ -41,7 +41,7 @@ impl SugiyamaLayout {
         let spans: Vec<f32> = graph
             .table
             .iter()
-            .map(|node| node.map_or(DUMMY_SPAN, |t| node_size(&schema.tables[t]).1))
+            .map(|node| node.map_or(DUMMY_SPAN, |t| node_size(&schema.tables()[t]).1))
             .collect();
         let centres = self.down_each_layer(graph, &spans);
 

@@ -1,11 +1,11 @@
 //! `SchemaIndex::resolve` against `cases/resolve.json`.
 //!
 //! This is the only place a name is resolved: `--depth` and the parser go
-//! through it, and `link` writes what it found into `schema.json` and
+//! through it, and finishing a draft writes what it found into `schema.json` and
 //! `flows.json` for the web app to follow. The cases are a table rather than
 //! tests so that the rule can be read in one sitting.
 
-use craber_core::{Schema, SchemaIndex, Table, TableRef};
+use craber_core::{SchemaIndex, Table, TableRef};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -24,17 +24,19 @@ fn resolves_every_shared_case() {
     assert!(!cases.is_empty());
 
     for case in cases {
-        let mut schema = Schema::new("cases");
-        for table in &case.tables {
-            let mut t = Table::new(table.name.clone());
-            t.schema.clone_from(&table.schema);
-            schema.tables.push(t);
-        }
+        let tables: Vec<Table> = case
+            .tables
+            .iter()
+            .map(|table| {
+                let mut t = Table::new(table.name.clone());
+                t.schema.clone_from(&table.schema);
+                t
+            })
+            .collect();
 
-        let resolved = SchemaIndex::build(&schema)
+        let resolved = SchemaIndex::over(&tables)
             .resolve(&case.reference)
-            .and_then(|id| schema.get(id))
-            .map(craber_core::Table::qualified_name);
+            .map(|id| tables[id.index()].qualified_name());
         assert_eq!(resolved, case.expect, "{}", case.case);
     }
 }

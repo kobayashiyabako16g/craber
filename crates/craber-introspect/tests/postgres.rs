@@ -199,7 +199,7 @@ fn the_known_divergences_are_these_and_only_these() {
     // what makes the two sources stack the same graph differently — identical
     // layers and edges, different rows inside a layer.
     assert_eq!(
-        live.tables.iter().map(|t| &t.name).collect::<Vec<_>>(),
+        live.tables().iter().map(|t| &t.name).collect::<Vec<_>>(),
         [
             "coupons",
             "order_items",
@@ -211,7 +211,7 @@ fn the_known_divergences_are_these_and_only_these() {
         "a catalog read is ordered by name"
     );
     assert_eq!(
-        parsed.tables.iter().map(|t| &t.name).collect::<Vec<_>>(),
+        parsed.tables().iter().map(|t| &t.name).collect::<Vec<_>>(),
         [
             "users",
             "user_profiles",
@@ -275,7 +275,7 @@ fn views_are_not_tables() {
          CREATE VIEW named_people AS SELECT id, name FROM people WHERE name IS NOT NULL;",
     );
     let live = introspect(&db);
-    let names: Vec<&str> = live.tables.iter().map(|t| t.name.as_str()).collect();
+    let names: Vec<&str> = live.tables().iter().map(|t| t.name.as_str()).collect();
     assert_eq!(names, ["people"]);
 }
 

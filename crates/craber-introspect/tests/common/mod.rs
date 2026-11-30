@@ -106,7 +106,7 @@ pub(crate) struct Fk {
 
 pub(crate) fn shape(schema: &Schema) -> Shape {
     let mut tables: Vec<Table> = schema
-        .tables
+        .tables()
         .iter()
         .map(|t| {
             let mut fks: Vec<Fk> = t

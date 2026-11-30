@@ -85,7 +85,7 @@ fn database(name: &str) -> Schema {
 #[test]
 fn the_engines_own_tables_stay_out() {
     let schema = database("tables");
-    let names: Vec<&str> = schema.tables.iter().map(|t| t.name.as_str()).collect();
+    let names: Vec<&str> = schema.tables().iter().map(|t| t.name.as_str()).collect();
     assert_eq!(names, ["post_tags", "posts", "tags", "users"]);
 }
 
@@ -94,7 +94,7 @@ fn the_engines_own_tables_stay_out() {
 #[test]
 fn tables_are_not_namespaced() {
     let schema = database("namespace");
-    assert!(schema.tables.iter().all(|t| t.schema.is_none()));
+    assert!(schema.tables().iter().all(|t| t.schema.is_none()));
 }
 
 #[test]

@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use crate::ir::{Schema, TableRef};
+use crate::ir::{Schema, Table, TableRef};
 
 /// Position of a table in [`Schema::tables`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -40,8 +40,8 @@ pub struct Edge {
 ///
 /// Every lookup in CrabER goes through here — the parser's `ALTER TABLE`
 /// included — so a reference and an amendment never disagree about which
-/// table a name means. The web app does not look names up at all: `link`
-/// writes what each one resolved to into the file, as
+/// table a name means. The web app does not look names up at all: finishing a
+/// draft writes what each one resolved to into the file, as
 /// [`ForeignKey::ref_table_id`](crate::ForeignKey::ref_table_id).
 /// `tests/cases/resolve.json` is the table of cases the rule is held to.
 pub struct SchemaIndex {
@@ -51,9 +51,17 @@ pub struct SchemaIndex {
 
 impl SchemaIndex {
     pub fn build(schema: &Schema) -> Self {
+        Self::over(&schema.tables)
+    }
+
+    /// [`build`](Self::build) for tables not yet in a [`Schema`] — a
+    /// [`SchemaDraft`](crate::SchemaDraft)'s, which a producer amends by the
+    /// ids this gives. Adding or removing a table afterwards leaves those ids
+    /// pointing at the wrong one, so the index is rebuilt when that happens.
+    pub fn over(tables: &[Table]) -> Self {
         let mut exact: HashMap<TableRef, Vec<usize>> = HashMap::new();
         let mut bare: HashMap<String, Vec<usize>> = HashMap::new();
-        for (i, table) in schema.tables.iter().enumerate() {
+        for (i, table) in tables.iter().enumerate() {
             exact.entry(table.to_ref()).or_default().push(i);
             bare.entry(table.name.clone()).or_default().push(i);
         }
