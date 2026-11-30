@@ -94,7 +94,8 @@ and fails in `response.json()` instead. The screen you get is the raw
 - Leave `web/public/schema.json` dirty. It is a committed file; finish with
   `just sample-reset`.
 - Hand-edit `web/src/types` — it is generated (`just bindings`).
-- Make nodes draggable or compute a layout in the frontend.
+- Compute a layout in the frontend. Tables can be dragged out of the way, and
+  `Tidy up` puts them back — but where they start is always `craber-layout`'s.
 - Add Playwright or any other screenshot dependency to `web/package.json` or
   `flake.nix`. The browser is already there; keeping it out of the project's
   dependencies is the point of this setup.
