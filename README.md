@@ -402,13 +402,7 @@ rejected rather than ignored, so a typo says so.
 | `output` | `[build]`, `[export]` | directory for `build`, file for `export` |
 | `base-path` | `[build]` | URL prefix for the published assets |
 | `port` | `[serve]` | port to listen on |
-| `format` | `[export]` | `json` / `flows` / … |
-
-## Not implemented yet
-
-`build --single-file`, `diff`, and the `mermaid` / `dbml` export
-formats. Those commands name the milestone they are scheduled for rather than
-failing obscurely.
+| `format` | `[export]` | `json` / `flows` |
 
 ## Documentation
 

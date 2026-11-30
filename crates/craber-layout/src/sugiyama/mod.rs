@@ -43,8 +43,6 @@ use std::collections::BTreeSet;
 
 use craber_core::{Position, Schema};
 
-use crate::Layout;
-
 /// Directed arcs, deduplicated, pointing from a referenced table to the table
 /// that references it. Self-references carry no layering information.
 type Arcs = BTreeSet<(usize, usize)>;
@@ -78,8 +76,9 @@ impl Default for SugiyamaLayout {
     }
 }
 
-impl Layout for SugiyamaLayout {
-    fn apply(&self, schema: &mut Schema) {
+impl SugiyamaLayout {
+    /// Assign a [`Position`] to every table of `schema`.
+    pub fn apply(&self, schema: &mut Schema) {
         if schema.tables().is_empty() {
             return;
         }

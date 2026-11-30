@@ -195,17 +195,6 @@ fn rebuilding_clears_the_previous_bundle_but_not_other_files() {
     std::fs::remove_dir_all(&out).ok();
 }
 
-/// `--single-file` is declared but not built. Writing a directory instead —
-/// which is what the user would find — would be worse than the error.
-#[test]
-fn single_file_says_it_is_not_implemented() {
-    let out = out_dir("single-file");
-    let output = build(&out, &["--single-file"]);
-    assert!(!output.status.success());
-    assert!(String::from_utf8_lossy(&output.stderr).contains("not implemented"));
-    assert!(!out.exists(), "nothing should have been written");
-}
-
 #[test]
 fn a_missing_bundle_is_reported_rather_than_written_as_a_broken_site() {
     if craber_site::is_embedded() {

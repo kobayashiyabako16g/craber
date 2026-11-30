@@ -103,14 +103,6 @@ impl ExportArgs {
 
 impl BuildArgs {
     pub(crate) fn resolve(&self, config: &Config) -> Result<BuildOptions> {
-        if self.single_file {
-            return Err(crate::milestone::not_yet(
-                "`--single-file`",
-                craber_core::Milestone::M3,
-                Some("drop the flag to write a directory"),
-            ));
-        }
-
         // Before the source, so that an invocation missing both is told about
         // the output directory first — the one `build` cannot do anything
         // without, whatever it ends up drawing.

@@ -39,8 +39,7 @@ $ just web-build   # typecheck and build the frontend
 | `craber` | The CLI |
 
 A new output format is taught to `craber-export` and nowhere else — the binary
-asks it for bytes and does not know which crate produced them. The WASM crate is
-added when its milestone comes up, rather than sitting empty.
+asks it for bytes and does not know which crate produced them.
 
 ## Two rules that are easy to break by accident
 

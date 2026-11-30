@@ -25,13 +25,12 @@ fixtures/         Schemas used by the tests
 examples/         Runnable walkthroughs of what CrabER does today
 ```
 
-`craber-wasm` arrives with the milestone that needs it.
 [CONTRIBUTING.md](../CONTRIBUTING.md) has the per-crate responsibilities and the
 two invariants that are easy to break by accident.
 
 ## `schema.json` is the contract
 
-Every output — static site, `serve`, single-file HTML, Mermaid — is
+Every output — static site, `serve`, `export` — is
 rendered from the same `schema.json`, with table coordinates already baked in by
 `craber-layout`. The frontend receives positions and draws them; it never runs a
 layout of its own. The diagram itself is drawn in one place only, the browser, so there is no second
@@ -124,12 +123,7 @@ breaks ties within a layer by that order, the two sources stack the same graph
 differently. Same layers, same edges, different rows inside a layer.
 `crates/craber-introspect` documents all of it.
 
-### Not implemented yet
-
-`build --single-file`, `diff`, and the `png` / `mermaid` / `dbml` export
-formats. Those commands tell you which milestone they are scheduled for rather
-than failing obscurely. `--watch` is for files; there is nothing to watch on a
-connection.
+`--watch` is for files; there is nothing to watch on a connection.
 
 ## Install routes in detail
 

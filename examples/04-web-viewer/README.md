@@ -41,8 +41,8 @@ columns from `fks`, types and nullability from `columns`.
 ## Editing the schema
 
 `just web-dev` runs Vite with hot reload for the frontend, but nothing watches
-the `.sql` file yet — re-run the export and reload the page. `craber serve
---watch` is what removes that step; it arrives in M3.
+the `.sql` file — re-run the export and reload the page. `craber serve
+--watch` is what removes that step when you are not working on the frontend.
 
 ## Static build
 

@@ -1,7 +1,7 @@
 //! The CrabER schema IR.
 //!
-//! Every CrabER output — the static site, `serve`, the single-file HTML,
-//! Mermaid, DBML — is rendered from the [`Schema`] defined here, serialized as
+//! Every CrabER output — the static site, `serve`, `export` — is rendered from
+//! the [`Schema`] defined here, serialized as
 //! `schema.json`. That makes these types a public wire format rather than an
 //! internal convenience: see [`SCHEMA_VERSION`].
 
@@ -21,7 +21,6 @@ mod flow;
 mod geometry;
 mod index;
 mod ir;
-mod milestone;
 mod normalize;
 mod theme;
 
@@ -39,5 +38,4 @@ pub use ir::{
     Action, Cardinality, Column, EnumType, ForeignKey, Position, SCHEMA_FILE, SCHEMA_VERSION,
     Schema, Table, TableIndex, TableRef,
 };
-pub use milestone::Milestone;
 pub use theme::{Chrome, Theme};

@@ -79,25 +79,6 @@ fn the_format_flag_ignores_case() {
     assert_success(&output, "craber export --format JSON");
 }
 
-/// A format that is declared but not built yet has to fail loudly. Writing an
-/// empty file, or silently falling back to another format, would be worse than
-/// the error.
-#[test]
-fn unimplemented_formats_say_so_instead_of_writing_nothing() {
-    for format in ["mermaid", "dbml"] {
-        let output = craber(&[
-            "export",
-            "--file",
-            fixture("tiny.sql").to_str().unwrap(),
-            "--format",
-            format,
-        ]);
-        assert!(!output.status.success(), "--format {format} should fail");
-        assert!(String::from_utf8_lossy(&output.stderr).contains("not implemented"));
-        assert!(output.stdout.is_empty(), "nothing should reach stdout");
-    }
-}
-
 /// The fixture is also the notation sample: every relationship end CrabER can
 /// derive from DDL appears in it exactly once. The ends themselves are drawn
 /// from these two facts (`SchemaDraft::finish`), so this is

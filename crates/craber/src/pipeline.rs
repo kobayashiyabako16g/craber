@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use craber_core::{Diagnostic, Filter, Flows, Outcome, Schema, SchemaIndex, Workflow};
-use craber_layout::{Layout, SugiyamaLayout};
+use craber_layout::SugiyamaLayout;
 
 use crate::options::{Input, Source};
 use crate::{sql_files, workflows};

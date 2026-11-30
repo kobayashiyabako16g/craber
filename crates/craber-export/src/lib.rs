@@ -17,25 +17,12 @@ mod format;
 
 pub use crate::format::{Format, UnknownFormat};
 
-use craber_core::{Flows, Milestone, Schema};
+use craber_core::{Flows, Schema};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("serializing JSON")]
     Json(#[from] serde_json::Error),
-
-    /// A format `--format` accepts but this build cannot produce.
-    ///
-    /// Declared rather than omitted from [`Format`] so that the CLI surface is
-    /// settled before anyone scripts against it, and so asking for one fails
-    /// loudly instead of silently falling back to another format
-    /// (`crates/craber/src/cli.rs` says the same about its subcommands).
-    #[error("`--format {format}` is not implemented yet ({milestone})")]
-    Unsupported {
-        format: Format,
-        /// When it is due.
-        milestone: Milestone,
-    },
 }
 
 /// Encode a laid-out schema in `format`.
@@ -46,16 +33,12 @@ pub fn encode(schema: &Schema, flows: &Flows, format: Format) -> Result<String, 
     match format {
         Format::Json => Ok(serde_json::to_string_pretty(schema)?),
         Format::Flows => Ok(serde_json::to_string_pretty(flows)?),
-        Format::Mermaid | Format::Dbml => Err(Error::Unsupported {
-            format,
-            milestone: Milestone::M3,
-        }),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Error, Format, encode};
+    use super::{Format, encode};
     use craber_core::{Flows, Schema};
 
     #[test]
@@ -69,19 +52,5 @@ mod tests {
         let encoded =
             encode(&Schema::new("shop"), &Flows::default(), Format::Flows).expect("flows");
         assert!(encoded.contains(r#""flowsVersion": 2"#), "{encoded}");
-    }
-
-    /// The message has to name the format the way the user spelled it. It used
-    /// to be `{format:?}`, which printed `Mermaid` for a CLI that only accepts
-    /// `mermaid`.
-    #[test]
-    fn an_unsupported_format_is_named_as_the_cli_spells_it() {
-        for format in [Format::Mermaid, Format::Dbml] {
-            let error = encode(&Schema::new("shop"), &Flows::default(), format).unwrap_err();
-            assert!(matches!(error, Error::Unsupported { .. }));
-            let message = error.to_string();
-            assert!(message.contains("not implemented"), "{message}");
-            assert!(message.contains(format.as_str()), "{message}");
-        }
     }
 }

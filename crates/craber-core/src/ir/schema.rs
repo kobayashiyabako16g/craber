@@ -10,8 +10,8 @@ use crate::ir::Position;
 
 /// Bumped whenever `schema.json` changes shape incompatibly.
 ///
-/// The same file is read by the static site, the single-file HTML and the WASM
-/// demo, which are versioned independently of the binary that wrote it — so the
+/// The same file is read by sites published earlier, which are versioned
+/// independently of the binary that wrote it — so the
 /// reader needs a way to reject a file it does not understand.
 pub const SCHEMA_VERSION: u32 = 3;
 

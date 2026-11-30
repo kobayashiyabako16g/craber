@@ -8,7 +8,7 @@
 
 use craber_core::node_size;
 use craber_core::{Column, ForeignKey, Schema, SchemaDraft, Table, TableRef};
-use craber_layout::{Layout, SugiyamaLayout};
+use craber_layout::SugiyamaLayout;
 
 /// `users <- orders <- order_items`, plus a table that relates to nothing.
 fn shop() -> SchemaDraft {

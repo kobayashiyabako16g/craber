@@ -21,8 +21,6 @@ pub enum Format {
     // the default: it is the format that cannot be wrong about the schema.
     #[default]
     Json,
-    Mermaid,
-    Dbml,
     /// The workflows given with `--flow`, as `flows.json`. Not a drawing of the
     /// schema, but the file the viewer plays back over one.
     Flows,
@@ -30,7 +28,7 @@ pub enum Format {
 
 impl Format {
     /// Every format, in the order `--help` lists them.
-    pub const ALL: [Self; 4] = [Self::Json, Self::Mermaid, Self::Dbml, Self::Flows];
+    pub const ALL: [Self; 2] = [Self::Json, Self::Flows];
 
     /// The spelling the CLI and `craber.toml` both accept.
     ///
@@ -39,8 +37,6 @@ impl Format {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Json => "json",
-            Self::Mermaid => "mermaid",
-            Self::Dbml => "dbml",
             Self::Flows => "flows",
         }
     }
@@ -120,17 +116,15 @@ mod tests {
     fn all_lists_every_format_once() {
         let position = |format: Format| match format {
             Format::Json => 0,
-            Format::Mermaid => 1,
-            Format::Dbml => 2,
-            Format::Flows => 3,
+            Format::Flows => 1,
         };
-        assert_eq!(Format::ALL.map(position), [0, 1, 2, 3]);
+        assert_eq!(Format::ALL.map(position), [0, 1]);
     }
 
     #[test]
     fn an_unknown_format_lists_the_known_ones() {
         let error = "yaml".parse::<Format>().unwrap_err().to_string();
         assert!(error.contains("`yaml`"), "{error}");
-        assert!(error.contains("mermaid"), "{error}");
+        assert!(error.contains("flows"), "{error}");
     }
 }

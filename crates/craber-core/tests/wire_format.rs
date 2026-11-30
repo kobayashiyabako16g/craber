@@ -1,6 +1,5 @@
-//! Pins the `schema.json` wire format. The static site, the single-file HTML
-//! and the WASM demo all parse this shape, so a change here is a breaking
-//! change and should have to be reviewed as one.
+//! Pins the `schema.json` wire format. Every published site parses this shape,
+//! so a change here is a breaking change and should have to be reviewed as one.
 
 use craber_core::{Action, Column, ForeignKey, Position, Schema, SchemaDraft, Table, TableRef};
 

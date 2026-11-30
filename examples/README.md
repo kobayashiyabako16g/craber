@@ -31,10 +31,6 @@ writing `schema.json`. Reading a live database is the same pipeline with
 `--dsn` in place of `--file`, and is covered in the README rather than here:
 these files are meant to be runnable from a clone with nothing installed.
 
-The commands that are declared but not built yet — `diff`, `build
---single-file`, and the `png` / `mermaid` / `dbml` export formats — fail with
-the milestone they are scheduled for.
-
 Examples are also a regression net: they are small enough to read, and each one
 is a schema shape the parser is expected to keep handling.
 

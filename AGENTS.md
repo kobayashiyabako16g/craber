@@ -34,7 +34,7 @@ CrabER: SQL DDL (PostgreSQL, MySQL, SQLite, BigQuery) or a live DB (PostgreSQL, 
 - Layout runs in Rust (`craber-layout`); the web app reads positions from `schema.json` and never lays out tables.
 - A new `--format` is added in `craber-export` only.
 - CLI options resolve flag > env > `craber.toml` > default (`crates/craber/src/options/`).
-- Not-yet-implemented commands/formats name their milestone in `crates/craber/src/milestone.rs`.
+- `cli.rs` declares only what is built; a command or format arrives with the code that runs it.
 - `craber-introspect` is sync over a current-thread tokio runtime.
 - A new dialect is one `Spelling` in `crates/craber-core/src/dialect.rs` plus an arm in `crates/craber-parser/src/dialect.rs`; a DDL-only one (BigQuery) gets empty `schemes` and is refused for `--dsn` in `crates/craber/src/options/dialect.rs`.
 

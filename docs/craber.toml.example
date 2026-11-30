@@ -55,7 +55,7 @@ exclude = ["schema_migrations", "ar_internal_metadata", "*_audit"]
 # port = 4300
 
 [export]
-# json | mermaid | dbml | flows. Defaults to json.
+# json | flows. Defaults to json.
 # format = "json"
 # File to write. Relative to this file; stdout when omitted.
 # output = "schema.json"
