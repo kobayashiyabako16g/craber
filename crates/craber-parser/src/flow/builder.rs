@@ -24,6 +24,7 @@ impl StepBuilder {
             .unwrap_or_else(|| {
                 self.touches.push(Touch {
                     table: table.clone(),
+                    table_id: None,
                     access,
                     columns: Vec::new(),
                     values: Vec::new(),

@@ -3,6 +3,7 @@
   "name": "wide",
   "tables": [
     {
+      "id": "public.tenants",
       "schema": "public",
       "name": "tenants",
       "columns": [
@@ -61,6 +62,7 @@
             "schema": "billing",
             "name": "plans"
           },
+          "refTableId": "billing.plans",
           "refColumns": [
             "id"
           ],
@@ -76,6 +78,7 @@
       }
     },
     {
+      "id": "public.users",
       "schema": "public",
       "name": "users",
       "columns": [
@@ -134,6 +137,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -149,6 +153,7 @@
       }
     },
     {
+      "id": "public.teams",
       "schema": "public",
       "name": "teams",
       "columns": [
@@ -196,6 +201,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -211,6 +217,7 @@
       }
     },
     {
+      "id": "public.team_members",
       "schema": "public",
       "name": "team_members",
       "columns": [
@@ -277,6 +284,7 @@
             "schema": "public",
             "name": "teams"
           },
+          "refTableId": "public.teams",
           "refColumns": [
             "id"
           ],
@@ -294,6 +302,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -311,6 +320,7 @@
             "schema": "public",
             "name": "roles"
           },
+          "refTableId": "public.roles",
           "refColumns": [
             "id"
           ],
@@ -326,6 +336,7 @@
       }
     },
     {
+      "id": "public.roles",
       "schema": "public",
       "name": "roles",
       "columns": [
@@ -373,6 +384,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -388,6 +400,7 @@
       }
     },
     {
+      "id": "public.permissions",
       "schema": "public",
       "name": "permissions",
       "columns": [
@@ -424,12 +437,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 1050.0,
         "y": 3573.5947
       }
     },
     {
+      "id": "public.role_permissions",
       "schema": "public",
       "name": "role_permissions",
       "columns": [
@@ -484,6 +499,7 @@
             "schema": "public",
             "name": "roles"
           },
+          "refTableId": "public.roles",
           "refColumns": [
             "id"
           ],
@@ -501,6 +517,7 @@
             "schema": "public",
             "name": "permissions"
           },
+          "refTableId": "public.permissions",
           "refColumns": [
             "id"
           ],
@@ -516,6 +533,7 @@
       }
     },
     {
+      "id": "public.invitations",
       "schema": "public",
       "name": "invitations",
       "columns": [
@@ -587,6 +605,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -604,6 +623,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -621,6 +641,7 @@
             "schema": "public",
             "name": "roles"
           },
+          "refTableId": "public.roles",
           "refColumns": [
             "id"
           ],
@@ -636,6 +657,7 @@
       }
     },
     {
+      "id": "public.user_profiles",
       "schema": "public",
       "name": "user_profiles",
       "columns": [
@@ -701,6 +723,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -718,6 +741,7 @@
             "schema": "ref",
             "name": "countries"
           },
+          "refTableId": "ref.countries",
           "refColumns": [
             "id"
           ],
@@ -733,6 +757,7 @@
       }
     },
     {
+      "id": "public.user_settings",
       "schema": "public",
       "name": "user_settings",
       "columns": [
@@ -805,6 +830,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -822,6 +848,7 @@
             "schema": "ref",
             "name": "locales"
           },
+          "refTableId": "ref.locales",
           "refColumns": [
             "id"
           ],
@@ -839,6 +866,7 @@
             "schema": "ref",
             "name": "timezones"
           },
+          "refTableId": "ref.timezones",
           "refColumns": [
             "id"
           ],
@@ -854,6 +882,7 @@
       }
     },
     {
+      "id": "public.sessions",
       "schema": "public",
       "name": "sessions",
       "columns": [
@@ -906,6 +935,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -921,6 +951,7 @@
       }
     },
     {
+      "id": "public.api_keys",
       "schema": "public",
       "name": "api_keys",
       "columns": [
@@ -980,6 +1011,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -997,6 +1029,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -1012,6 +1045,7 @@
       }
     },
     {
+      "id": "public.api_key_scopes",
       "schema": "public",
       "name": "api_key_scopes",
       "columns": [
@@ -1066,6 +1100,7 @@
             "schema": "public",
             "name": "api_keys"
           },
+          "refTableId": "public.api_keys",
           "refColumns": [
             "id"
           ],
@@ -1083,6 +1118,7 @@
             "schema": "public",
             "name": "permissions"
           },
+          "refTableId": "public.permissions",
           "refColumns": [
             "id"
           ],
@@ -1098,6 +1134,7 @@
       }
     },
     {
+      "id": "public.oauth_providers",
       "schema": "public",
       "name": "oauth_providers",
       "columns": [
@@ -1129,12 +1166,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 1050.0,
         "y": 4933.8447
       }
     },
     {
+      "id": "public.oauth_identities",
       "schema": "public",
       "name": "oauth_identities",
       "columns": [
@@ -1194,6 +1233,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -1211,6 +1251,7 @@
             "schema": "public",
             "name": "oauth_providers"
           },
+          "refTableId": "public.oauth_providers",
           "refColumns": [
             "id"
           ],
@@ -1226,6 +1267,7 @@
       }
     },
     {
+      "id": "billing.plans",
       "schema": "billing",
       "name": "plans",
       "columns": [
@@ -1278,6 +1320,7 @@
             "schema": "ref",
             "name": "currencies"
           },
+          "refTableId": "ref.currencies",
           "refColumns": [
             "id"
           ],
@@ -1293,6 +1336,7 @@
       }
     },
     {
+      "id": "billing.plan_features",
       "schema": "billing",
       "name": "plan_features",
       "columns": [
@@ -1352,6 +1396,7 @@
             "schema": "billing",
             "name": "plans"
           },
+          "refTableId": "billing.plans",
           "refColumns": [
             "id"
           ],
@@ -1369,6 +1414,7 @@
             "schema": "billing",
             "name": "features"
           },
+          "refTableId": "billing.features",
           "refColumns": [
             "id"
           ],
@@ -1384,6 +1430,7 @@
       }
     },
     {
+      "id": "billing.features",
       "schema": "billing",
       "name": "features",
       "columns": [
@@ -1420,12 +1467,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 350.0,
         "y": 2929.5515
       }
     },
     {
+      "id": "billing.subscriptions",
       "schema": "billing",
       "name": "subscriptions",
       "columns": [
@@ -1485,6 +1534,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -1502,6 +1552,7 @@
             "schema": "billing",
             "name": "plans"
           },
+          "refTableId": "billing.plans",
           "refColumns": [
             "id"
           ],
@@ -1517,6 +1568,7 @@
       }
     },
     {
+      "id": "billing.subscription_items",
       "schema": "billing",
       "name": "subscription_items",
       "columns": [
@@ -1576,6 +1628,7 @@
             "schema": "billing",
             "name": "subscriptions"
           },
+          "refTableId": "billing.subscriptions",
           "refColumns": [
             "id"
           ],
@@ -1593,6 +1646,7 @@
             "schema": "billing",
             "name": "features"
           },
+          "refTableId": "billing.features",
           "refColumns": [
             "id"
           ],
@@ -1608,6 +1662,7 @@
       }
     },
     {
+      "id": "billing.invoices",
       "schema": "billing",
       "name": "invoices",
       "columns": [
@@ -1666,6 +1721,7 @@
             "schema": "billing",
             "name": "subscriptions"
           },
+          "refTableId": "billing.subscriptions",
           "refColumns": [
             "id"
           ],
@@ -1681,6 +1737,7 @@
       }
     },
     {
+      "id": "billing.invoice_lines",
       "schema": "billing",
       "name": "invoice_lines",
       "columns": [
@@ -1733,6 +1790,7 @@
             "schema": "billing",
             "name": "invoices"
           },
+          "refTableId": "billing.invoices",
           "refColumns": [
             "id"
           ],
@@ -1748,6 +1806,7 @@
       }
     },
     {
+      "id": "billing.payments",
       "schema": "billing",
       "name": "payments",
       "columns": [
@@ -1807,6 +1866,7 @@
             "schema": "billing",
             "name": "invoices"
           },
+          "refTableId": "billing.invoices",
           "refColumns": [
             "id"
           ],
@@ -1824,6 +1884,7 @@
             "schema": "billing",
             "name": "payment_methods"
           },
+          "refTableId": "billing.payment_methods",
           "refColumns": [
             "id"
           ],
@@ -1839,6 +1900,7 @@
       }
     },
     {
+      "id": "billing.payment_methods",
       "schema": "billing",
       "name": "payment_methods",
       "columns": [
@@ -1891,6 +1953,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -1906,6 +1969,7 @@
       }
     },
     {
+      "id": "billing.refunds",
       "schema": "billing",
       "name": "refunds",
       "columns": [
@@ -1958,6 +2022,7 @@
             "schema": "billing",
             "name": "payments"
           },
+          "refTableId": "billing.payments",
           "refColumns": [
             "id"
           ],
@@ -1973,6 +2038,7 @@
       }
     },
     {
+      "id": "billing.coupons",
       "schema": "billing",
       "name": "coupons",
       "columns": [
@@ -2009,12 +2075,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 1050.0,
         "y": 6200.0703
       }
     },
     {
+      "id": "billing.coupon_redemptions",
       "schema": "billing",
       "name": "coupon_redemptions",
       "columns": [
@@ -2069,6 +2137,7 @@
             "schema": "billing",
             "name": "coupons"
           },
+          "refTableId": "billing.coupons",
           "refColumns": [
             "id"
           ],
@@ -2086,6 +2155,7 @@
             "schema": "billing",
             "name": "subscriptions"
           },
+          "refTableId": "billing.subscriptions",
           "refColumns": [
             "id"
           ],
@@ -2101,6 +2171,7 @@
       }
     },
     {
+      "id": "billing.credit_notes",
       "schema": "billing",
       "name": "credit_notes",
       "columns": [
@@ -2148,6 +2219,7 @@
             "schema": "billing",
             "name": "invoices"
           },
+          "refTableId": "billing.invoices",
           "refColumns": [
             "id"
           ],
@@ -2163,6 +2235,7 @@
       }
     },
     {
+      "id": "billing.tax_rates",
       "schema": "billing",
       "name": "tax_rates",
       "columns": [
@@ -2210,6 +2283,7 @@
             "schema": "ref",
             "name": "countries"
           },
+          "refTableId": "ref.countries",
           "refColumns": [
             "id"
           ],
@@ -2225,6 +2299,7 @@
       }
     },
     {
+      "id": "billing.invoice_taxes",
       "schema": "billing",
       "name": "invoice_taxes",
       "columns": [
@@ -2279,6 +2354,7 @@
             "schema": "billing",
             "name": "invoices"
           },
+          "refTableId": "billing.invoices",
           "refColumns": [
             "id"
           ],
@@ -2296,6 +2372,7 @@
             "schema": "billing",
             "name": "tax_rates"
           },
+          "refTableId": "billing.tax_rates",
           "refColumns": [
             "id"
           ],
@@ -2311,6 +2388,7 @@
       }
     },
     {
+      "id": "billing.usage_records",
       "schema": "billing",
       "name": "usage_records",
       "columns": [
@@ -2363,6 +2441,7 @@
             "schema": "billing",
             "name": "subscription_items"
           },
+          "refTableId": "billing.subscription_items",
           "refColumns": [
             "id"
           ],
@@ -2378,6 +2457,7 @@
       }
     },
     {
+      "id": "public.workspaces",
       "schema": "public",
       "name": "workspaces",
       "columns": [
@@ -2425,6 +2505,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -2440,6 +2521,7 @@
       }
     },
     {
+      "id": "public.projects",
       "schema": "public",
       "name": "projects",
       "columns": [
@@ -2499,6 +2581,7 @@
             "schema": "public",
             "name": "workspaces"
           },
+          "refTableId": "public.workspaces",
           "refColumns": [
             "id"
           ],
@@ -2516,6 +2599,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -2531,6 +2615,7 @@
       }
     },
     {
+      "id": "public.project_members",
       "schema": "public",
       "name": "project_members",
       "columns": [
@@ -2597,6 +2682,7 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
@@ -2614,6 +2700,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -2631,6 +2718,7 @@
             "schema": "public",
             "name": "roles"
           },
+          "refTableId": "public.roles",
           "refColumns": [
             "id"
           ],
@@ -2646,6 +2734,7 @@
       }
     },
     {
+      "id": "public.documents",
       "schema": "public",
       "name": "documents",
       "columns": [
@@ -2717,6 +2806,7 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
@@ -2734,6 +2824,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -2751,6 +2842,7 @@
             "schema": "public",
             "name": "folders"
           },
+          "refTableId": "public.folders",
           "refColumns": [
             "id"
           ],
@@ -2766,6 +2858,7 @@
       }
     },
     {
+      "id": "public.folders",
       "schema": "public",
       "name": "folders",
       "columns": [
@@ -2813,6 +2906,7 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
@@ -2828,6 +2922,7 @@
       }
     },
     {
+      "id": "public.document_revisions",
       "schema": "public",
       "name": "document_revisions",
       "columns": [
@@ -2887,6 +2982,7 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
@@ -2904,6 +3000,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -2919,6 +3016,7 @@
       }
     },
     {
+      "id": "public.comments",
       "schema": "public",
       "name": "comments",
       "columns": [
@@ -2978,6 +3076,7 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
@@ -2995,6 +3094,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -3010,6 +3110,7 @@
       }
     },
     {
+      "id": "public.comment_reactions",
       "schema": "public",
       "name": "comment_reactions",
       "columns": [
@@ -3069,6 +3170,7 @@
             "schema": "public",
             "name": "comments"
           },
+          "refTableId": "public.comments",
           "refColumns": [
             "id"
           ],
@@ -3086,6 +3188,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -3101,6 +3204,7 @@
       }
     },
     {
+      "id": "public.attachments",
       "schema": "public",
       "name": "attachments",
       "columns": [
@@ -3167,6 +3271,7 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
@@ -3184,6 +3289,7 @@
             "schema": "public",
             "name": "comments"
           },
+          "refTableId": "public.comments",
           "refColumns": [
             "id"
           ],
@@ -3201,6 +3307,7 @@
             "schema": "public",
             "name": "blobs"
           },
+          "refTableId": "public.blobs",
           "refColumns": [
             "id"
           ],
@@ -3216,6 +3323,7 @@
       }
     },
     {
+      "id": "public.blobs",
       "schema": "public",
       "name": "blobs",
       "columns": [
@@ -3274,6 +3382,7 @@
             "schema": "public",
             "name": "storage_backends"
           },
+          "refTableId": "public.storage_backends",
           "refColumns": [
             "id"
           ],
@@ -3289,6 +3398,7 @@
       }
     },
     {
+      "id": "public.storage_backends",
       "schema": "public",
       "name": "storage_backends",
       "columns": [
@@ -3314,15 +3424,18 @@
           "default": "now()"
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 700.0,
         "y": 276.11426
       }
     },
     {
+      "id": "public.tags",
       "schema": "public",
       "name": "tags",
       "columns": [
@@ -3370,6 +3483,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -3385,6 +3499,7 @@
       }
     },
     {
+      "id": "public.taggings",
       "schema": "public",
       "name": "taggings",
       "columns": [
@@ -3439,6 +3554,7 @@
             "schema": "public",
             "name": "tags"
           },
+          "refTableId": "public.tags",
           "refColumns": [
             "id"
           ],
@@ -3456,6 +3572,7 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
@@ -3471,6 +3588,7 @@
       }
     },
     {
+      "id": "public.document_shares",
       "schema": "public",
       "name": "document_shares",
       "columns": [
@@ -3530,6 +3648,7 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
@@ -3547,6 +3666,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -3562,6 +3682,7 @@
       }
     },
     {
+      "id": "public.templates",
       "schema": "public",
       "name": "templates",
       "columns": [
@@ -3614,6 +3735,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -3629,6 +3751,7 @@
       }
     },
     {
+      "id": "public.favorites",
       "schema": "public",
       "name": "favorites",
       "columns": [
@@ -3683,6 +3806,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -3700,6 +3824,7 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
@@ -3715,6 +3840,7 @@
       }
     },
     {
+      "id": "public.boards",
       "schema": "public",
       "name": "boards",
       "columns": [
@@ -3762,6 +3888,7 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
@@ -3777,6 +3904,7 @@
       }
     },
     {
+      "id": "public.board_columns",
       "schema": "public",
       "name": "board_columns",
       "columns": [
@@ -3829,6 +3957,7 @@
             "schema": "public",
             "name": "boards"
           },
+          "refTableId": "public.boards",
           "refColumns": [
             "id"
           ],
@@ -3844,6 +3973,7 @@
       }
     },
     {
+      "id": "public.cards",
       "schema": "public",
       "name": "cards",
       "columns": [
@@ -3915,6 +4045,7 @@
             "schema": "public",
             "name": "board_columns"
           },
+          "refTableId": "public.board_columns",
           "refColumns": [
             "id"
           ],
@@ -3932,6 +4063,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -3949,6 +4081,7 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
@@ -3964,6 +4097,7 @@
       }
     },
     {
+      "id": "public.card_labels",
       "schema": "public",
       "name": "card_labels",
       "columns": [
@@ -4018,6 +4152,7 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
@@ -4035,6 +4170,7 @@
             "schema": "public",
             "name": "labels"
           },
+          "refTableId": "public.labels",
           "refColumns": [
             "id"
           ],
@@ -4050,6 +4186,7 @@
       }
     },
     {
+      "id": "public.labels",
       "schema": "public",
       "name": "labels",
       "columns": [
@@ -4102,6 +4239,7 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
@@ -4117,6 +4255,7 @@
       }
     },
     {
+      "id": "public.checklists",
       "schema": "public",
       "name": "checklists",
       "columns": [
@@ -4164,6 +4303,7 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
@@ -4179,6 +4319,7 @@
       }
     },
     {
+      "id": "public.checklist_items",
       "schema": "public",
       "name": "checklist_items",
       "columns": [
@@ -4231,6 +4372,7 @@
             "schema": "public",
             "name": "checklists"
           },
+          "refTableId": "public.checklists",
           "refColumns": [
             "id"
           ],
@@ -4246,6 +4388,7 @@
       }
     },
     {
+      "id": "public.card_watchers",
       "schema": "public",
       "name": "card_watchers",
       "columns": [
@@ -4300,6 +4443,7 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
@@ -4317,6 +4461,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -4332,6 +4477,7 @@
       }
     },
     {
+      "id": "public.time_entries",
       "schema": "public",
       "name": "time_entries",
       "columns": [
@@ -4391,6 +4537,7 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
@@ -4408,6 +4555,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -4423,6 +4571,7 @@
       }
     },
     {
+      "id": "public.milestones",
       "schema": "public",
       "name": "milestones",
       "columns": [
@@ -4475,6 +4624,7 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
@@ -4490,6 +4640,7 @@
       }
     },
     {
+      "id": "public.card_milestones",
       "schema": "public",
       "name": "card_milestones",
       "columns": [
@@ -4544,6 +4695,7 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
@@ -4561,6 +4713,7 @@
             "schema": "public",
             "name": "milestones"
           },
+          "refTableId": "public.milestones",
           "refColumns": [
             "id"
           ],
@@ -4576,6 +4729,7 @@
       }
     },
     {
+      "id": "public.automations",
       "schema": "public",
       "name": "automations",
       "columns": [
@@ -4628,6 +4782,7 @@
             "schema": "public",
             "name": "boards"
           },
+          "refTableId": "public.boards",
           "refColumns": [
             "id"
           ],
@@ -4643,6 +4798,7 @@
       }
     },
     {
+      "id": "public.channels",
       "schema": "public",
       "name": "channels",
       "columns": [
@@ -4690,6 +4846,7 @@
             "schema": "public",
             "name": "workspaces"
           },
+          "refTableId": "public.workspaces",
           "refColumns": [
             "id"
           ],
@@ -4705,6 +4862,7 @@
       }
     },
     {
+      "id": "public.channel_members",
       "schema": "public",
       "name": "channel_members",
       "columns": [
@@ -4759,6 +4917,7 @@
             "schema": "public",
             "name": "channels"
           },
+          "refTableId": "public.channels",
           "refColumns": [
             "id"
           ],
@@ -4776,6 +4935,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -4791,6 +4951,7 @@
       }
     },
     {
+      "id": "public.messages",
       "schema": "public",
       "name": "messages",
       "columns": [
@@ -4862,6 +5023,7 @@
             "schema": "public",
             "name": "channels"
           },
+          "refTableId": "public.channels",
           "refColumns": [
             "id"
           ],
@@ -4879,6 +5041,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -4896,6 +5059,7 @@
             "schema": "public",
             "name": "threads"
           },
+          "refTableId": "public.threads",
           "refColumns": [
             "id"
           ],
@@ -4911,6 +5075,7 @@
       }
     },
     {
+      "id": "public.threads",
       "schema": "public",
       "name": "threads",
       "columns": [
@@ -4958,6 +5123,7 @@
             "schema": "public",
             "name": "channels"
           },
+          "refTableId": "public.channels",
           "refColumns": [
             "id"
           ],
@@ -4973,6 +5139,7 @@
       }
     },
     {
+      "id": "public.message_reactions",
       "schema": "public",
       "name": "message_reactions",
       "columns": [
@@ -5032,6 +5199,7 @@
             "schema": "public",
             "name": "messages"
           },
+          "refTableId": "public.messages",
           "refColumns": [
             "id"
           ],
@@ -5049,6 +5217,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -5064,6 +5233,7 @@
       }
     },
     {
+      "id": "public.mentions",
       "schema": "public",
       "name": "mentions",
       "columns": [
@@ -5118,6 +5288,7 @@
             "schema": "public",
             "name": "messages"
           },
+          "refTableId": "public.messages",
           "refColumns": [
             "id"
           ],
@@ -5135,6 +5306,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -5150,6 +5322,7 @@
       }
     },
     {
+      "id": "public.read_receipts",
       "schema": "public",
       "name": "read_receipts",
       "columns": [
@@ -5209,6 +5382,7 @@
             "schema": "public",
             "name": "messages"
           },
+          "refTableId": "public.messages",
           "refColumns": [
             "id"
           ],
@@ -5226,6 +5400,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -5241,6 +5416,7 @@
       }
     },
     {
+      "id": "public.notifications",
       "schema": "public",
       "name": "notifications",
       "columns": [
@@ -5305,6 +5481,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -5322,6 +5499,7 @@
             "schema": "public",
             "name": "channels"
           },
+          "refTableId": "public.channels",
           "refColumns": [
             "id"
           ],
@@ -5337,6 +5515,7 @@
       }
     },
     {
+      "id": "public.notification_preferences",
       "schema": "public",
       "name": "notification_preferences",
       "columns": [
@@ -5389,6 +5568,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -5404,6 +5584,7 @@
       }
     },
     {
+      "id": "public.email_deliveries",
       "schema": "public",
       "name": "email_deliveries",
       "columns": [
@@ -5463,6 +5644,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -5480,6 +5662,7 @@
             "schema": "public",
             "name": "email_templates"
           },
+          "refTableId": "public.email_templates",
           "refColumns": [
             "id"
           ],
@@ -5495,6 +5678,7 @@
       }
     },
     {
+      "id": "public.email_templates",
       "schema": "public",
       "name": "email_templates",
       "columns": [
@@ -5531,12 +5715,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 1050.0,
         "y": 5712.698
       }
     },
     {
+      "id": "public.integrations",
       "schema": "public",
       "name": "integrations",
       "columns": [
@@ -5584,6 +5770,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -5599,6 +5786,7 @@
       }
     },
     {
+      "id": "public.integration_configs",
       "schema": "public",
       "name": "integration_configs",
       "columns": [
@@ -5651,6 +5839,7 @@
             "schema": "public",
             "name": "integrations"
           },
+          "refTableId": "public.integrations",
           "refColumns": [
             "id"
           ],
@@ -5666,6 +5855,7 @@
       }
     },
     {
+      "id": "public.webhooks",
       "schema": "public",
       "name": "webhooks",
       "columns": [
@@ -5725,6 +5915,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -5742,6 +5933,7 @@
             "schema": "public",
             "name": "integrations"
           },
+          "refTableId": "public.integrations",
           "refColumns": [
             "id"
           ],
@@ -5757,6 +5949,7 @@
       }
     },
     {
+      "id": "public.webhook_deliveries",
       "schema": "public",
       "name": "webhook_deliveries",
       "columns": [
@@ -5809,6 +6002,7 @@
             "schema": "public",
             "name": "webhooks"
           },
+          "refTableId": "public.webhooks",
           "refColumns": [
             "id"
           ],
@@ -5824,6 +6018,7 @@
       }
     },
     {
+      "id": "public.webhook_events",
       "schema": "public",
       "name": "webhook_events",
       "columns": [
@@ -5878,6 +6073,7 @@
             "schema": "public",
             "name": "webhooks"
           },
+          "refTableId": "public.webhooks",
           "refColumns": [
             "id"
           ],
@@ -5895,6 +6091,7 @@
             "schema": "public",
             "name": "event_types"
           },
+          "refTableId": "public.event_types",
           "refColumns": [
             "id"
           ],
@@ -5910,6 +6107,7 @@
       }
     },
     {
+      "id": "public.event_types",
       "schema": "public",
       "name": "event_types",
       "columns": [
@@ -5941,12 +6139,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 1050.0,
         "y": 4548.8447
       }
     },
     {
+      "id": "public.imports",
       "schema": "public",
       "name": "imports",
       "columns": [
@@ -5999,6 +6199,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -6014,6 +6215,7 @@
       }
     },
     {
+      "id": "public.import_rows",
       "schema": "public",
       "name": "import_rows",
       "columns": [
@@ -6066,6 +6268,7 @@
             "schema": "public",
             "name": "imports"
           },
+          "refTableId": "public.imports",
           "refColumns": [
             "id"
           ],
@@ -6081,6 +6284,7 @@
       }
     },
     {
+      "id": "public.exports",
       "schema": "public",
       "name": "exports",
       "columns": [
@@ -6147,6 +6351,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -6164,6 +6369,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -6181,6 +6387,7 @@
             "schema": "public",
             "name": "blobs"
           },
+          "refTableId": "public.blobs",
           "refColumns": [
             "id"
           ],
@@ -6196,6 +6403,7 @@
       }
     },
     {
+      "id": "audit.audit_logs",
       "schema": "audit",
       "name": "audit_logs",
       "columns": [
@@ -6267,6 +6475,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -6284,6 +6493,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -6301,6 +6511,7 @@
             "schema": "public",
             "name": "event_types"
           },
+          "refTableId": "public.event_types",
           "refColumns": [
             "id"
           ],
@@ -6316,6 +6527,7 @@
       }
     },
     {
+      "id": "audit.audit_changes",
       "schema": "audit",
       "name": "audit_changes",
       "columns": [
@@ -6373,6 +6585,7 @@
             "schema": "audit",
             "name": "audit_logs"
           },
+          "refTableId": "audit.audit_logs",
           "refColumns": [
             "id"
           ],
@@ -6388,6 +6601,7 @@
       }
     },
     {
+      "id": "audit.login_attempts",
       "schema": "audit",
       "name": "login_attempts",
       "columns": [
@@ -6440,6 +6654,7 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -6455,6 +6670,7 @@
       }
     },
     {
+      "id": "audit.security_alerts",
       "schema": "audit",
       "name": "security_alerts",
       "columns": [
@@ -6514,6 +6730,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -6531,6 +6748,7 @@
             "schema": "audit",
             "name": "audit_logs"
           },
+          "refTableId": "audit.audit_logs",
           "refColumns": [
             "id"
           ],
@@ -6546,6 +6764,7 @@
       }
     },
     {
+      "id": "ops.jobs",
       "schema": "ops",
       "name": "jobs",
       "columns": [
@@ -6576,15 +6795,18 @@
           "default": "now()"
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 3530.0,
         "y": 106.5
       }
     },
     {
+      "id": "ops.job_attempts",
       "schema": "ops",
       "name": "job_attempts",
       "columns": [
@@ -6637,6 +6859,7 @@
             "schema": "ops",
             "name": "jobs"
           },
+          "refTableId": "ops.jobs",
           "refColumns": [
             "id"
           ],
@@ -6652,6 +6875,7 @@
       }
     },
     {
+      "id": "ops.schedules",
       "schema": "ops",
       "name": "schedules",
       "columns": [
@@ -6704,6 +6928,7 @@
             "schema": "ops",
             "name": "jobs"
           },
+          "refTableId": "ops.jobs",
           "refColumns": [
             "id"
           ],
@@ -6719,6 +6944,7 @@
       }
     },
     {
+      "id": "ops.feature_flags",
       "schema": "ops",
       "name": "feature_flags",
       "columns": [
@@ -6778,6 +7004,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -6795,6 +7022,7 @@
             "schema": "billing",
             "name": "features"
           },
+          "refTableId": "billing.features",
           "refColumns": [
             "id"
           ],
@@ -6810,6 +7038,7 @@
       }
     },
     {
+      "id": "ops.rate_limits",
       "schema": "ops",
       "name": "rate_limits",
       "columns": [
@@ -6862,6 +7091,7 @@
             "schema": "public",
             "name": "api_keys"
           },
+          "refTableId": "public.api_keys",
           "refColumns": [
             "id"
           ],
@@ -6877,6 +7107,7 @@
       }
     },
     {
+      "id": "ops.service_incidents",
       "schema": "ops",
       "name": "service_incidents",
       "columns": [
@@ -6902,15 +7133,18 @@
           "default": "now()"
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 4640.0,
         "y": 0.0
       }
     },
     {
+      "id": "ops.incident_updates",
       "schema": "ops",
       "name": "incident_updates",
       "columns": [
@@ -6958,6 +7192,7 @@
             "schema": "ops",
             "name": "service_incidents"
           },
+          "refTableId": "ops.service_incidents",
           "refColumns": [
             "id"
           ],
@@ -6973,6 +7208,7 @@
       }
     },
     {
+      "id": "ops.metrics_daily",
       "schema": "ops",
       "name": "metrics_daily",
       "columns": [
@@ -7025,6 +7261,7 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
@@ -7040,6 +7277,7 @@
       }
     },
     {
+      "id": "ops.search_indexes",
       "schema": "ops",
       "name": "search_indexes",
       "columns": [
@@ -7087,6 +7325,7 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
@@ -7102,6 +7341,7 @@
       }
     },
     {
+      "id": "ops.cache_entries",
       "schema": "ops",
       "name": "cache_entries",
       "columns": [
@@ -7143,12 +7383,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 4260.0,
         "y": 0.0
       }
     },
     {
+      "id": "ref.countries",
       "schema": "ref",
       "name": "countries",
       "columns": [
@@ -7185,12 +7427,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 0.0,
         "y": 373.438
       }
     },
     {
+      "id": "ref.currencies",
       "schema": "ref",
       "name": "currencies",
       "columns": [
@@ -7227,12 +7471,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 0.0,
         "y": 3177.5938
       }
     },
     {
+      "id": "ref.locales",
       "schema": "ref",
       "name": "locales",
       "columns": [
@@ -7269,12 +7515,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 1050.0,
         "y": 6976.373
       }
     },
     {
+      "id": "ref.timezones",
       "schema": "ref",
       "name": "timezones",
       "columns": [
@@ -7311,12 +7559,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 1050.0,
         "y": 7167.373
       }
     },
     {
+      "id": "ref.holidays",
       "schema": "ref",
       "name": "holidays",
       "columns": [
@@ -7369,6 +7619,7 @@
             "schema": "ref",
             "name": "countries"
           },
+          "refTableId": "ref.countries",
           "refColumns": [
             "id"
           ],
@@ -7384,6 +7635,7 @@
       }
     },
     {
+      "id": "ref.industries",
       "schema": "ref",
       "name": "industries",
       "columns": [
@@ -7415,12 +7667,14 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 5750.0,
         "y": 0.0
       }
     },
     {
+      "id": "ref.company_sizes",
       "schema": "ref",
       "name": "company_sizes",
       "columns": [
@@ -7457,10 +7711,12 @@
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 5370.0,
         "y": 0.0
       }
     }
-  ]
+  ],
+  "enums": []
 }

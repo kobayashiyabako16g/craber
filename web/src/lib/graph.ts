@@ -1,6 +1,6 @@
 import type { Edge, Node } from "@xyflow/react";
 
-import { qualifiedName, resolveRef, tableIndex } from "./schema";
+import { tableIndex } from "./schema";
 import type { Access, Cardinality, ColumnValue, ForeignKey, Table } from "@/types";
 
 /**
@@ -98,7 +98,7 @@ export function bakedNodes(
   anchored: ReadonlyMap<string, ReadonlySet<string>>,
 ): TableNodeType[] {
   return tables.map((table) => {
-    const id = qualifiedName(table);
+    const id = table.id;
     const position = table.position;
     return {
       id,
@@ -124,7 +124,7 @@ export function anchorColumns(
   relations: Relation[],
 ): Map<string, ReadonlySet<string>> {
   const anchors = new Map<string, Set<string>>(
-    tables.map((table) => [qualifiedName(table), new Set<string>()]),
+    tables.map((table) => [table.id, new Set<string>()]),
   );
   for (const { source, target, data } of relations) {
     if (data?.sourceColumn) anchors.get(source)?.add(data.sourceColumn);
@@ -135,20 +135,12 @@ export function anchorColumns(
 
 /** The column's name if the table has it, and the empty string if not. */
 function columnOf(table: Table | undefined, column: string | undefined): string {
-  return column && table?.columns?.some((c) => c.name === column) ? column : "";
+  return column && table?.columns.some((c) => c.name === column) ? column : "";
 }
 
 /**
- * The column an edge lands on in the referenced table: the one the key names,
- * or the primary key's when it names none. `craber-core` fills that in, so the
- * fallback is for a `schema.json` written before it did.
- */
-function referencedColumn(refColumns: string[] | undefined, target: Table | undefined) {
-  return refColumns?.[0] ?? target?.pk?.[0];
-}
-
-/**
- * Schema IR → React Flow edges, one per foreign key whose target resolves.
+ * Schema IR → React Flow edges, one per foreign key whose target `craber-core`
+ * resolved to a table of this schema.
  *
  * An edge's id is `<table>:<index of the key>`, which `workflow.ts` and the
  * details panel rely on to refer back to it.
@@ -158,9 +150,10 @@ export function toEdges(tables: Table[], stubLength: number): Relation[] {
   const edges: Relation[] = [];
 
   for (const table of tables) {
-    for (const [i, fk] of (table.fks ?? []).entries()) {
-      const source = qualifiedName(table);
-      const targetId = resolveRef(fk.refTable, byId);
+    for (const [i, fk] of table.fks.entries()) {
+      const source = table.id;
+      // Absent when the name means no table here, or more than one.
+      const targetId = fk.refTableId;
       if (!targetId) continue;
       const selfReference = source === targetId;
       const ends = endKinds(fk);
@@ -182,10 +175,7 @@ export function toEdges(tables: Table[], stubLength: number): Relation[] {
           // column is not one the node draws, which falls the edge back to the
           // node's own middle rather than dropping it.
           sourceColumn: columnOf(table, fk.columns[0]),
-          targetColumn: columnOf(
-            byId.get(targetId),
-            referencedColumn(fk.refColumns, byId.get(targetId)),
-          ),
+          targetColumn: columnOf(byId.get(targetId), fk.refColumns[0]),
           cardinality: fk.cardinality,
         },
         // A bezier, held straight out of each node for the length of the

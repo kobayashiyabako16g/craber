@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 
 use anyhow::{Context, Result};
-use craber_core::{Diagnostic, Dialect, Outcome, SchemaIndex, Workflow};
+use craber_core::{Diagnostic, Dialect, Outcome, Schema, SchemaIndex, Workflow};
 
 use crate::sql_files;
 
@@ -56,12 +56,14 @@ pub(crate) fn files(paths: &[PathBuf]) -> Result<Outcome<Vec<WorkflowFile>>> {
     Ok(outcome)
 }
 
-/// Read one workflow, and warn about each table it names that the diagram does
+/// Read one workflow, resolve the tables it names against the diagram, and
+/// warn about each one the diagram does
 /// not have — a typo, or a table `--exclude` dropped. The step is kept either
 /// way: the rest of what it touches is still worth showing.
 pub(crate) fn read(
     file: &WorkflowFile,
     dialect: Dialect,
+    schema: &Schema,
     diagram: &SchemaIndex,
 ) -> Result<Outcome<Workflow>> {
     let WorkflowFile { path, name } = file;
@@ -70,11 +72,13 @@ pub(crate) fn read(
     let mut outcome = craber_parser::parse_flow(&sql, dialect, name)
         .with_context(|| format!("could not read {}", path.display()))?;
 
+    outcome.value.link(schema, diagram);
+
     let mut missing: Vec<String> = Vec::new();
     for step in &outcome.value.steps {
         for touch in &step.touches {
             let table = touch.table.qualified_name();
-            if diagram.resolve(&touch.table).is_none() && !missing.contains(&table) {
+            if touch.table_id.is_none() && !missing.contains(&table) {
                 missing.push(table);
             }
         }

@@ -38,5 +38,5 @@ pub use ir::{
     Schema, Table, TableIndex, TableRef,
 };
 pub use milestone::Milestone;
-pub use normalize::normalize;
+pub use normalize::{link, normalize};
 pub use theme::{Chrome, Theme};

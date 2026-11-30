@@ -26,9 +26,7 @@ pub struct Schema {
     pub schema_version: u32,
     /// Display name for the diagram — the database name, or the input filename.
     pub name: String,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tables: Vec<Table>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub enums: Vec<EnumType>,
 }
 
@@ -42,8 +40,8 @@ impl Schema {
         }
     }
 
-    /// The table whose id — its [`qualified_name`](Table::qualified_name),
-    /// as the web app keys nodes by — is `name`, or failing that the one table
+    /// The table whose [`qualified_name`](Table::qualified_name) is `name`, or
+    /// failing that the one table
     /// whose bare name it is.
     ///
     /// A convenience for looking a table up by what a reader would type. It
@@ -81,20 +79,24 @@ impl Default for Schema {
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct Table {
+    /// What the rest of the file, and `flows.json`, call this table: its
+    /// [`qualified_name`](Self::qualified_name). The web app keys its nodes by
+    /// it and never works it out for itself.
+    ///
+    /// Derived, so it is written by [`link`](crate::link()) — which
+    /// [`normalize`](crate::normalize()) and [`Filter`](crate::Filter) both end
+    /// with — rather than by whoever builds the table.
+    pub id: String,
     /// The namespace (`public`, `dbo`, …). Absent for dialects without one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub schema: Option<String>,
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub comment: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub columns: Vec<Column>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub indexes: Vec<TableIndex>,
     /// Primary key column names, in key order.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pk: Vec<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fks: Vec<ForeignKey>,
     /// Assigned by `craber-layout`; absent until layout has run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -103,9 +105,11 @@ pub struct Table {
 
 impl Table {
     pub fn new(name: impl Into<String>) -> Self {
+        let name = name.into();
         Self {
+            id: name.clone(),
             schema: None,
-            name: name.into(),
+            name,
             comment: None,
             columns: Vec::new(),
             indexes: Vec::new(),
@@ -218,8 +222,7 @@ impl TableRef {
         qualified_name(self.schema.as_deref(), &self.name)
     }
 
-    /// The same reference with an empty schema read as no schema, the way the
-    /// web app's `qualifiedName` reads it.
+    /// The same reference with an empty schema read as no schema.
     #[must_use]
     pub fn normalized(&self) -> Self {
         Self {
@@ -245,7 +248,17 @@ pub struct ForeignKey {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     pub columns: Vec<String>,
+    /// The table as the source named it, which may be unqualified, ambiguous
+    /// or not in the schema at all.
     pub ref_table: TableRef,
+    /// The [`Table::id`] that name means in this schema, or absent when it
+    /// means none or more than one — in which case no line is drawn.
+    ///
+    /// Written by [`link`](crate::link()), by the one rule there is for it
+    /// ([`SchemaIndex::resolve`](crate::SchemaIndex::resolve)), so that a
+    /// reader of the file follows an id instead of resolving names again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ref_table_id: Option<String>,
     pub ref_columns: Vec<String>,
     #[serde(default)]
     pub on_delete: Action,
@@ -280,6 +293,7 @@ impl ForeignKey {
             name: None,
             columns,
             ref_table,
+            ref_table_id: None,
             ref_columns,
             on_delete: Action::default(),
             on_update: Action::default(),

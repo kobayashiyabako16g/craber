@@ -68,7 +68,7 @@ mod tests {
     fn flows_is_the_workflows() {
         let encoded =
             encode(&Schema::new("shop"), &Flows::default(), Format::Flows).expect("flows");
-        assert!(encoded.contains(r#""flowsVersion": 1"#), "{encoded}");
+        assert!(encoded.contains(r#""flowsVersion": 2"#), "{encoded}");
     }
 
     /// The message has to name the format the way the user spelled it. It used

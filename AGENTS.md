@@ -42,8 +42,9 @@ CrabER: SQL DDL (PostgreSQL, MySQL, SQLite, BigQuery) or a live DB (PostgreSQL, 
 - `schema.json` is a public format: renaming/retyping a field in `crates/craber-core/src/ir/` needs a `SCHEMA_VERSION` bump and a note in the PR (`crates/craber-core/tests/wire_format.rs` snapshots it).
 - Never hand-edit `web/src/types` or `web/src/generated`; edit Rust, run `just bindings`, commit the output. `web/src/types/index.ts` is the one hand-written file.
 - The diagram is drawn only by `web/`; there is no image export.
-- Cross-language rule must agree: `resolveRef` (`web/src/lib/schema.ts`) ↔ `SchemaIndex::resolve` (`crates/craber-core/src/index.rs`).
-- New resolution cases go in `crates/craber-core/tests/cases/resolve.json`, not one side's tests.
+- Names are resolved once, in Rust (`SchemaIndex::resolve`, `crates/craber-core/src/index.rs`); `link` writes the result into the files as `Table.id`, `ForeignKey.refTableId` and a workflow's `tableId`. The web app follows those ids and never resolves a name.
+- Re-run `craber_core::link` after anything that adds or removes a table (`normalize` and `Filter::apply` already do).
+- New resolution cases go in `crates/craber-core/tests/cases/resolve.json`.
 - Unsupported SQL is skipped one statement at a time (`crates/craber-parser/src/statements.rs`), never the whole file; only a source nothing could be read from aborts, as the `Err` of `craber_parser::parse*`.
 - A skipped statement warns only if it could draw something; keep `statements::may_draw` in step with `translate::define`/`amend`.
 - Real-dump fixtures (`fixtures/dump.*.sql`) are asserted warning-free or with pinned warnings in `crates/craber/tests/dialects.rs`; never silence one by editing the fixture.

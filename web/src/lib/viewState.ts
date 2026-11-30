@@ -11,7 +11,6 @@ import type { FitViewOptions } from "@xyflow/react";
 
 import type { Table } from "@/types";
 
-import { qualifiedName } from "./schema";
 
 export type Viewport = { x: number; y: number; zoom: number };
 
@@ -49,7 +48,7 @@ export function readViewState(search: string = window.location.search): ViewStat
  * reads as no selection at all.
  */
 export function forTables(state: ViewState, tables: readonly Table[]): ViewState {
-  const known = new Set(tables.map(qualifiedName));
+  const known = new Set(tables.map((table) => table.id));
   return {
     ...state,
     selected: state.selected !== null && known.has(state.selected) ? state.selected : null,

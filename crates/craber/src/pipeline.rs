@@ -86,7 +86,8 @@ fn read_workflows(input: &Input, schema: &Schema) -> Result<Outcome<Flows>> {
                 file.name
             )));
         }
-        let (workflow, found) = workflows::read(file, input.dialect, &diagram)?.into_parts();
+        let (workflow, found) =
+            workflows::read(file, input.dialect, schema, &diagram)?.into_parts();
         diagnostics.extend(found);
         read.push(workflow);
     }

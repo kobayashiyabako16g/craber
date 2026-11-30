@@ -9,13 +9,23 @@ import type { TableIndex } from "./TableIndex";
  */
 export type Table = { 
 /**
+ * What the rest of the file, and `flows.json`, call this table: its
+ * [`qualified_name`](Self::qualified_name). The web app keys its nodes by
+ * it and never works it out for itself.
+ *
+ * Derived, so it is written by [`link`](crate::link()) — which
+ * [`normalize`](crate::normalize()) and [`Filter`](crate::Filter) both end
+ * with — rather than by whoever builds the table.
+ */
+id: string, 
+/**
  * The namespace (`public`, `dbo`, …). Absent for dialects without one.
  */
-schema?: string | null, name: string, comment?: string | null, columns?: Array<Column>, indexes?: Array<TableIndex>, 
+schema?: string | null, name: string, comment?: string | null, columns: Array<Column>, indexes: Array<TableIndex>, 
 /**
  * Primary key column names, in key order.
  */
-pk?: Array<string>, fks?: Array<ForeignKey>, 
+pk: Array<string>, fks: Array<ForeignKey>, 
 /**
  * Assigned by `craber-layout`; absent until layout has run.
  */

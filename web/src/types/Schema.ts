@@ -9,4 +9,4 @@ export type Schema = { schemaVersion: number,
 /**
  * Display name for the diagram — the database name, or the input filename.
  */
-name: string, tables?: Array<Table>, enums?: Array<EnumType>, };
+name: string, tables: Array<Table>, enums: Array<EnumType>, };

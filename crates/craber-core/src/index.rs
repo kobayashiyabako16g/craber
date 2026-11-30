@@ -38,10 +38,12 @@ pub struct Edge {
 /// - an unqualified reference matches by bare name, but only when that name is
 ///   unambiguous across schemas.
 ///
-/// `web/src/lib/schema.ts`'s `resolveRef` is the same rule, and both are held
-/// to `tests/cases/resolve.json`. Every lookup in CrabER goes through here —
-/// the parser's `ALTER TABLE` included — so a reference and an amendment never
-/// disagree about which table a name means.
+/// Every lookup in CrabER goes through here — the parser's `ALTER TABLE`
+/// included — so a reference and an amendment never disagree about which
+/// table a name means. The web app does not look names up at all: `link`
+/// writes what each one resolved to into the file, as
+/// [`ForeignKey::ref_table_id`](crate::ForeignKey::ref_table_id).
+/// `tests/cases/resolve.json` is the table of cases the rule is held to.
 pub struct SchemaIndex {
     exact: HashMap<TableRef, Vec<usize>>,
     bare: HashMap<String, Vec<usize>>,
@@ -73,6 +75,13 @@ impl SchemaIndex {
             [only] => Some(TableId(*only)),
             _ => None,
         }
+    }
+
+    /// [`resolve`](Self::resolve), as the [`Table::id`](crate::Table::id) the
+    /// wire format refers to a table by.
+    pub fn table_id(&self, schema: &Schema, target: &TableRef) -> Option<String> {
+        let table = schema.get(self.resolve(target)?)?;
+        Some(table.id.clone())
     }
 
     /// Every foreign key whose target exists in this schema. Dangling

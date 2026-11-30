@@ -1,9 +1,9 @@
 //! `SchemaIndex::resolve` against `cases/resolve.json`.
 //!
-//! The web app resolves references itself (`resolveRef` in `web/src/lib/schema.ts`)
-//! to decide which edges to draw, while `--depth` and the parser resolve them
-//! here. Both test suites read this one table of cases, so the rule is written
-//! once and a divergence fails a test on whichever side moved.
+//! This is the only place a name is resolved: `--depth` and the parser go
+//! through it, and `link` writes what it found into `schema.json` and
+//! `flows.json` for the web app to follow. The cases are a table rather than
+//! tests so that the rule can be read in one sitting.
 
 use craber_core::{Schema, SchemaIndex, Table, TableRef};
 use serde::Deserialize;

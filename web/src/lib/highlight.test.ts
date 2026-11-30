@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { ForeignKey, Table } from "@/types";
+import type { ForeignKey } from "@/types";
 
 import type { Anchor } from "./anchors";
+import { columns, table } from "./fixtures";
 import { bakedNodes, litRelations, neighbourhood, toEdges } from "./graph";
 import { decorateEdges, decorateNodes, type Highlight } from "./highlight";
 import type { StepLit } from "./workflow";
@@ -10,6 +11,7 @@ import type { StepLit } from "./workflow";
 const fk: ForeignKey = {
   columns: ["user_id"],
   refTable: { name: "users" },
+  refTableId: "users",
   refColumns: ["id"],
   onDelete: "noAction",
   onUpdate: "noAction",
@@ -18,10 +20,10 @@ const fk: ForeignKey = {
 };
 /** orders → users, and products on its own. */
 const tables = [
-  { name: "users", columns: [{ name: "id" }], pk: ["id"] },
-  { name: "orders", columns: [{ name: "user_id" }], fks: [fk] },
-  { name: "products", columns: [{ name: "id" }], pk: ["id"] },
-] as unknown as Table[];
+  table("users", { columns: columns("id"), pk: ["id"] }),
+  table("orders", { columns: columns("user_id"), fks: [fk] }),
+  table("products", { columns: columns("id"), pk: ["id"] }),
+];
 const relations = toEdges(tables, 0);
 const nodes = bakedNodes(tables, new Map());
 const anchors = new Map<string, Anchor>([

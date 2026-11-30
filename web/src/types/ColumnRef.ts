@@ -4,4 +4,8 @@ import type { TableRef } from "./TableRef";
 /**
  * A column of a table.
  */
-export type ColumnRef = { table: TableRef, column: string, };
+export type ColumnRef = { table: TableRef, 
+/**
+ * As [`Touch::table_id`].
+ */
+tableId?: string | null, column: string, };

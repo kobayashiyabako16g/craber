@@ -14,10 +14,11 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::ir::TableRef;
+use crate::index::SchemaIndex;
+use crate::ir::{Schema, TableRef};
 
 /// Bumped whenever `flows.json` changes shape incompatibly.
-pub const FLOWS_VERSION: u32 = 1;
+pub const FLOWS_VERSION: u32 = 2;
 
 /// The name a site serves the workflows under, and the web app fetches.
 pub const FLOWS_FILE: &str = "flows.json";
@@ -28,7 +29,6 @@ pub const FLOWS_FILE: &str = "flows.json";
 #[ts(export)]
 pub struct Flows {
     pub flows_version: u32,
-    #[serde(default)]
     pub workflows: Vec<Workflow>,
 }
 
@@ -59,7 +59,6 @@ pub struct Workflow {
     /// shipped; a reader that predates it ignores it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    #[serde(default)]
     pub steps: Vec<Step>,
 }
 
@@ -69,6 +68,28 @@ impl Workflow {
             name: name.into(),
             description: None,
             steps: Vec::new(),
+        }
+    }
+}
+
+impl Workflow {
+    /// Say which table on the diagram each name in this workflow means.
+    ///
+    /// A workflow is parsed without a schema in reach, so its statements name
+    /// tables the way the SQL did. This resolves each name once, against the
+    /// schema the workflow is published beside, by the same rule a foreign key
+    /// is resolved with — which is what lets the viewer follow ids and hold no
+    /// copy of that rule.
+    pub fn link(&mut self, schema: &Schema, index: &SchemaIndex) {
+        for step in &mut self.steps {
+            for touch in &mut step.touches {
+                touch.table_id = index.table_id(schema, &touch.table);
+            }
+            for join in &mut step.joins {
+                for end in [&mut join.left, &mut join.right] {
+                    end.table_id = index.table_id(schema, &end.table);
+                }
+            }
         }
     }
 }
@@ -88,9 +109,7 @@ pub struct Step {
     /// source and pretty-printed, so it is laid out over lines the same way
     /// however it was written.
     pub sql: String,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub touches: Vec<Touch>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub joins: Vec<Join>,
 }
 
@@ -109,15 +128,19 @@ pub enum StepKind {
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct Touch {
+    /// The table as the statement named it.
     pub table: TableRef,
+    /// The [`Table::id`](crate::Table::id) that name means on the diagram, or
+    /// absent when the diagram has no such table — a typo, or one `--exclude`
+    /// dropped. Written by [`Workflow::link`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub table_id: Option<String>,
     pub access: Access,
     /// Empty when the statement names no columns (`SELECT *`, `DELETE`).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub columns: Vec<String>,
     /// The values the SQL itself writes into or filters these columns by.
     /// Added after `flowsVersion` 1 shipped; a reader that predates it
     /// ignores it, so it did not need a version of its own.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub values: Vec<ColumnValue>,
 }
 
@@ -173,5 +196,8 @@ pub struct Join {
 #[ts(export)]
 pub struct ColumnRef {
     pub table: TableRef,
+    /// As [`Touch::table_id`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub table_id: Option<String>,
     pub column: String,
 }

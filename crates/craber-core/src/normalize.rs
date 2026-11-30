@@ -23,7 +23,40 @@ pub fn normalize(schema: &mut Schema) -> Vec<Diagnostic> {
     diagnostics.extend(fill_referenced_keys(schema));
     drop_blank_comments(schema);
     annotate_relationships(schema);
+    link(schema);
     diagnostics
+}
+
+/// Write the derived names the wire format refers to tables by: every
+/// [`Table::id`](crate::Table::id), and what each foreign key's target
+/// resolved to.
+///
+/// Which table a name means depends on which tables there are — a bare `users`
+/// is ambiguous beside `audit.users` and plain once that one is filtered out —
+/// so this runs again whenever the set of tables changes.
+/// [`Filter::apply`](crate::Filter::apply) does that; anything else that adds
+/// or removes a table has to as well.
+pub fn link(schema: &mut Schema) {
+    for table in &mut schema.tables {
+        table.id = table.qualified_name();
+    }
+    let index = SchemaIndex::build(schema);
+    let targets: Vec<Vec<Option<String>>> = schema
+        .tables
+        .iter()
+        .map(|table| {
+            table
+                .fks
+                .iter()
+                .map(|fk| index.table_id(schema, &fk.ref_table))
+                .collect()
+        })
+        .collect();
+    for (table, targets) in schema.tables.iter_mut().zip(targets) {
+        for (fk, target) in table.fks.iter_mut().zip(targets) {
+            fk.ref_table_id = target;
+        }
+    }
 }
 
 /// One table per name: the first definition is kept, as `CREATE TABLE IF NOT

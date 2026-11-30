@@ -18,12 +18,14 @@ fn sample() -> Flows {
             touches: vec![
                 Touch {
                     table: TableRef::new("orders"),
+                    table_id: None,
                     access: Access::Read,
                     columns: vec!["id".into(), "user_id".into()],
                     values: Vec::new(),
                 },
                 Touch {
                     table: TableRef::new("users"),
+                    table_id: None,
                     access: Access::Read,
                     columns: vec!["id".into()],
                     values: Vec::new(),
@@ -32,10 +34,12 @@ fn sample() -> Flows {
             joins: vec![Join {
                 left: ColumnRef {
                     table: TableRef::new("orders"),
+                    table_id: None,
                     column: "user_id".into(),
                 },
                 right: ColumnRef {
                     table: TableRef::new("users"),
+                    table_id: None,
                     column: "id".into(),
                 },
             }],
@@ -46,6 +50,8 @@ fn sample() -> Flows {
             sql: "DELETE FROM orders".into(),
             touches: vec![Touch {
                 table: TableRef::qualified("public", "orders"),
+                // What `Workflow::link` writes when the diagram has the table.
+                table_id: Some("public.orders".into()),
                 access: Access::Delete,
                 columns: Vec::new(),
                 values: Vec::new(),
@@ -58,6 +64,7 @@ fn sample() -> Flows {
             sql: "UPDATE orders SET total = 59.80 WHERE id = 100".into(),
             touches: vec![Touch {
                 table: TableRef::new("orders"),
+                table_id: None,
                 access: Access::Write,
                 columns: vec!["total".into(), "id".into()],
                 values: vec![

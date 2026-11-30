@@ -3,7 +3,21 @@ import type { Action } from "./Action";
 import type { Cardinality } from "./Cardinality";
 import type { TableRef } from "./TableRef";
 
-export type ForeignKey = { name?: string | null, columns: Array<string>, refTable: TableRef, refColumns: Array<string>, onDelete: Action, onUpdate: Action, cardinality: Cardinality, 
+export type ForeignKey = { name?: string | null, columns: Array<string>, 
+/**
+ * The table as the source named it, which may be unqualified, ambiguous
+ * or not in the schema at all.
+ */
+refTable: TableRef, 
+/**
+ * The [`Table::id`] that name means in this schema, or absent when it
+ * means none or more than one — in which case no line is drawn.
+ *
+ * Written by [`link`](crate::link()), by the one rule there is for it
+ * ([`SchemaIndex::resolve`](crate::SchemaIndex::resolve)), so that a
+ * reader of the file follows an id instead of resolving names again.
+ */
+refTableId?: string | null, refColumns: Array<string>, onDelete: Action, onUpdate: Action, cardinality: Cardinality, 
 /**
  * True when the foreign key's own columns are nullable, so a row need not
  * have a parent at all.

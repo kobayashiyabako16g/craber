@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { List, type RowComponentProps } from "react-window";
 
 import { EyeIcon, EyeOffIcon, SearchIcon, TableIcon } from "@/components/Icons/Icons";
-import { qualifiedName } from "@/lib/schema";
 import type { SearchMatches } from "@/lib/search";
 import type { Table } from "@/types";
 import { cx } from "@/lib/cx";
@@ -45,11 +44,11 @@ export function Sidebar({
   onSetAllHidden,
 }: SidebarProps) {
   const matches = useMemo(
-    () => (found ? tables.filter((table) => found.tables.has(qualifiedName(table))) : tables),
+    () => (found ? tables.filter((table) => found.tables.has(table.id)) : tables),
     [tables, found],
   );
 
-  const matchIds = useMemo(() => matches.map(qualifiedName), [matches]);
+  const matchIds = useMemo(() => matches.map((table) => table.id), [matches]);
 
   // The button acts on the rows the reader can actually see, so a search is a
   // way to hide a group of tables at once rather than something the button
@@ -61,7 +60,7 @@ export function Sidebar({
   // not have — and `tables.length - hidden.size` then reports fewer tables on
   // screen than are on screen.
   const visibleCount = tables.reduce(
-    (count, table) => count + (hidden.has(qualifiedName(table)) ? 0 : 1),
+    (count, table) => count + (hidden.has(table.id) ? 0 : 1),
     0,
   );
 
@@ -137,7 +136,7 @@ function TableRow({
 }: RowComponentProps<RowProps>) {
   const table = tables[index];
   if (!table) return null;
-  const id = qualifiedName(table);
+  const id = table.id;
   const isHidden = hidden.has(id);
 
   return (
@@ -148,7 +147,7 @@ function TableRow({
       <button type="button" className="craber-sidebar-row-name" onClick={() => onSelect(id)}>
         <TableIcon size={13} />
         <span>{table.name}</span>
-        <span className="craber-sidebar-row-count">{(table.columns ?? []).length}</span>
+        <span className="craber-sidebar-row-count">{table.columns.length}</span>
       </button>
       <button
         type="button"

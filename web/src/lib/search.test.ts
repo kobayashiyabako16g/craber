@@ -1,20 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { matchTables } from "./search";
-import type { Table } from "@/types";
-
-function table(name: string, columns: string[], schema?: string): Table {
-  return {
-    name,
-    schema,
-    columns: columns.map((column) => ({ name: column, dataType: "int", nullable: false })),
-  } as Table;
-}
+import { columns, table } from "./fixtures";
 
 const tables = [
-  table("users", ["id", "email"]),
-  table("orders", ["id", "user_id"]),
-  table("audit", ["at"], "log"),
+  table("users", { columns: columns("id", "email") }),
+  table("orders", { columns: columns("id", "user_id") }),
+  table("audit", { schema: "log", columns: columns("at") }),
 ];
 
 describe("matchTables", () => {

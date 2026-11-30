@@ -66,6 +66,8 @@ impl Filter {
                 .fks
                 .retain(|fk| index.resolve(&fk.ref_table).is_some());
         }
+        // Fewer tables can make a name mean something it did not before.
+        crate::normalize::link(schema);
     }
 
     /// A `keep` flag per table, parallel to `schema.tables`.

@@ -37,6 +37,8 @@ expression: schema
         }
       ],
       "comment": "People who can sign in.",
+      "fks": [],
+      "id": "public.users",
       "indexes": [
         {
           "columns": [
@@ -83,9 +85,12 @@ expression: schema
           "refTable": {
             "name": "users",
             "schema": "public"
-          }
+          },
+          "refTableId": "public.users"
         }
       ],
+      "id": "public.user_profiles",
+      "indexes": [],
       "name": "user_profiles",
       "pk": [
         "user_id"
@@ -109,6 +114,8 @@ expression: schema
           "nullable": false
         }
       ],
+      "fks": [],
+      "id": "public.coupons",
       "indexes": [
         {
           "columns": [
@@ -173,7 +180,8 @@ expression: schema
           "refTable": {
             "name": "users",
             "schema": "public"
-          }
+          },
+          "refTableId": "public.users"
         },
         {
           "cardinality": "manyToOne",
@@ -189,9 +197,11 @@ expression: schema
           "refTable": {
             "name": "coupons",
             "schema": "public"
-          }
+          },
+          "refTableId": "public.coupons"
         }
       ],
+      "id": "public.orders",
       "indexes": [
         {
           "columns": [
@@ -245,9 +255,11 @@ expression: schema
           "refTable": {
             "name": "orders",
             "schema": "public"
-          }
+          },
+          "refTableId": "public.orders"
         }
       ],
+      "id": "public.order_receipts",
       "indexes": [
         {
           "columns": [
@@ -301,9 +313,12 @@ expression: schema
           "refTable": {
             "name": "orders",
             "schema": "public"
-          }
+          },
+          "refTableId": "public.orders"
         }
       ],
+      "id": "public.order_items",
+      "indexes": [],
       "name": "order_items",
       "pk": [
         "order_id",

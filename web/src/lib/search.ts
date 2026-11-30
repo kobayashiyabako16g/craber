@@ -1,4 +1,3 @@
-import { qualifiedName } from "./schema";
 import type { Table } from "@/types";
 
 /**
@@ -24,8 +23,8 @@ export function matchTables(tables: Table[], query: string): SearchMatches | nul
   const matched = new Set<string>();
   const columns = new Map<string, ReadonlySet<string>>();
   for (const table of tables) {
-    const id = qualifiedName(table);
-    const names = (table.columns ?? [])
+    const id = table.id;
+    const names = table.columns
       .map((column) => column.name)
       .filter((name) => name.toLowerCase().includes(needle));
     if (names.length > 0) columns.set(id, new Set(names));

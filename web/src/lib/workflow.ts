@@ -1,13 +1,13 @@
-import { resolveRef } from "./schema";
-import type { Access, ColumnValue, Step, StepKind, Table } from "@/types";
+import type { Access, ColumnValue, Step, StepKind } from "@/types";
 import type { Relation } from "./graph";
 
 /**
  * A workflow step → what it lights on the canvas.
  *
- * No React, like `graph.ts`. A step names tables as the SQL wrote them, so each
- * is resolved to a node with `resolveRef` — the same rule that decides which
- * edges exist — and a table the diagram does not have lights nothing.
+ * No React, like `graph.ts`. A step names tables as the SQL wrote them, and
+ * `flows.json` says beside each name which node it means (`tableId`), by the
+ * rule that decides which edges exist. A table the diagram does not have has
+ * no id and lights nothing.
  */
 
 /** What one step lights: the tables it touches, how, and the rows involved. */
@@ -32,20 +32,20 @@ export function valueLabel(value: ColumnValue): string {
   return value.kind === "set" ? `← ${value.text}` : value.text;
 }
 
-export function stepLit(step: Step, relations: Relation[], known: ReadonlyMap<string, Table>): StepLit {
+export function stepLit(step: Step, relations: Relation[]): StepLit {
   const access = new Map<string, Access>();
   const columns = new Map<string, Set<string>>();
   const values = new Map<string, Map<string, ColumnValue[]>>();
-  for (const touch of step.touches ?? []) {
-    const id = resolveRef(touch.table, known);
+  for (const touch of step.touches) {
+    const id = touch.tableId;
     if (!id) continue;
     const current = access.get(id);
     if (!current || STRENGTH[touch.access] > STRENGTH[current]) access.set(id, touch.access);
     const names = columns.get(id) ?? new Set<string>();
-    for (const column of touch.columns ?? []) names.add(column);
+    for (const column of touch.columns) names.add(column);
     columns.set(id, names);
     const byColumn = values.get(id) ?? new Map<string, ColumnValue[]>();
-    for (const value of touch.values ?? []) {
+    for (const value of touch.values) {
       byColumn.set(value.column, [...(byColumn.get(value.column) ?? []), value]);
     }
     if (byColumn.size > 0) values.set(id, byColumn);
@@ -60,9 +60,9 @@ export function stepLit(step: Step, relations: Relation[], known: ReadonlyMap<st
   // `ON` clause was written. A join no foreign key backs draws nothing: there
   // is no line on the diagram for it to light.
   const edges = new Set<string>();
-  for (const join of step.joins ?? []) {
-    const left = resolveRef(join.left.table, known);
-    const right = resolveRef(join.right.table, known);
+  for (const join of step.joins) {
+    const left = join.left.tableId;
+    const right = join.right.tableId;
     if (!left || !right) continue;
     for (const edge of relations) {
       const along = (a: string, aColumn: string, b: string, bColumn: string) =>
@@ -110,7 +110,6 @@ export const ACCESS_CLASS: Record<Access, string> = {
 
 /** The table a step is mainly about: the one it writes, else the first read. */
 export function stepTarget(step: Step): string | null {
-  const touches = step.touches ?? [];
-  const main = touches.find((touch) => touch.access !== "read") ?? touches[0];
+  const main = step.touches.find((touch) => touch.access !== "read") ?? step.touches[0];
   return main ? main.table.name : null;
 }

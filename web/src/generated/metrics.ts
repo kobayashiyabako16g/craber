@@ -5,7 +5,7 @@
 export const SCHEMA_VERSION = 3;
 
 /** The `flows.json` shape this build reads. See `FLOWS_VERSION` in flow.rs. */
-export const FLOWS_VERSION = 1;
+export const FLOWS_VERSION = 2;
 
 /** Where a site serves the schema. See `SCHEMA_FILE` in ir/schema.rs. */
 export const SCHEMA_FILE = "schema.json";

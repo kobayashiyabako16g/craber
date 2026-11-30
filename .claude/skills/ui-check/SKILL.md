@@ -57,13 +57,13 @@ const s = await fetch("schema.json").then((r) => r.json());
   nodes: document.querySelectorAll(".react-flow__node").length,
   edges: document.querySelectorAll(".react-flow__edge").length,
   tables: s.tables.length,
-  fks: s.tables.reduce((n, t) => n + (t.fks ?? []).length, 0),
+  fks: s.tables.reduce((n, t) => n + t.fks.length, 0),
 })
 ```
 
 `nodes` must equal `tables`. `edges` is allowed to come out lower than `fks` —
-`toEdges()` in `lib/graph.ts` drops a foreign key whose target it
-cannot resolve — but a gap there
+`toEdges()` in `lib/graph.ts` drops a foreign key with no `refTableId`, one
+whose target `craber-core` could not resolve — but a gap there
 is a finding, not noise.
 
 ## The error screens count too

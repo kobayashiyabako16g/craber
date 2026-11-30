@@ -7,6 +7,7 @@ expression: sample()
   "name": "shop",
   "tables": [
     {
+      "id": "public.users",
       "schema": "public",
       "name": "users",
       "comment": "Registered accounts",
@@ -22,15 +23,18 @@ expression: sample()
           "nullable": true
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
+      "fks": [],
       "position": {
         "x": 0.0,
         "y": 0.0
       }
     },
     {
+      "id": "public.orders",
       "schema": "public",
       "name": "orders",
       "columns": [
@@ -45,6 +49,7 @@ expression: sample()
           "nullable": false
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
@@ -58,6 +63,7 @@ expression: sample()
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
@@ -72,5 +78,6 @@ expression: sample()
         "y": 180.0
       }
     }
-  ]
+  ],
+  "enums": []
 }

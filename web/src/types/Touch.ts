@@ -6,14 +6,24 @@ import type { TableRef } from "./TableRef";
 /**
  * A table a step reads, writes or deletes from, and the columns involved.
  */
-export type Touch = { table: TableRef, access: Access, 
+export type Touch = { 
+/**
+ * The table as the statement named it.
+ */
+table: TableRef, 
+/**
+ * The [`Table::id`](crate::Table::id) that name means on the diagram, or
+ * absent when the diagram has no such table — a typo, or one `--exclude`
+ * dropped. Written by [`Workflow::link`].
+ */
+tableId?: string | null, access: Access, 
 /**
  * Empty when the statement names no columns (`SELECT *`, `DELETE`).
  */
-columns?: Array<string>, 
+columns: Array<string>, 
 /**
  * The values the SQL itself writes into or filters these columns by.
  * Added after `flowsVersion` 1 shipped; a reader that predates it
  * ignores it, so it did not need a version of its own.
  */
-values?: Array<ColumnValue>, };
+values: Array<ColumnValue>, };

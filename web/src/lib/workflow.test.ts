@@ -1,28 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { tableIndex } from "./schema";
-import type { Step, Table } from "@/types";
+import { columns, table } from "./fixtures";
+import type { ColumnRef, Step, Touch } from "@/types";
 import { stepLit, stepTarget, valueLabel } from "./workflow";
 import { toEdges } from "./graph";
 
-const users: Table = {
+const users = table("users", { schema: "public", columns: columns("id"), pk: ["id"] });
+const orders = table("orders", {
   schema: "public",
-  name: "users",
-  columns: [{ name: "id", dataType: "bigint", nullable: false }],
-  pk: ["id"],
-};
-const orders: Table = {
-  schema: "public",
-  name: "orders",
-  columns: [
-    { name: "id", dataType: "bigint", nullable: false },
-    { name: "user_id", dataType: "bigint", nullable: false },
-  ],
+  columns: columns("id", "user_id"),
   pk: ["id"],
   fks: [
     {
       columns: ["user_id"],
       refTable: { schema: "public", name: "users" },
+      refTableId: "public.users",
       refColumns: ["id"],
       onDelete: "noAction",
       onUpdate: "noAction",
@@ -30,30 +22,40 @@ const orders: Table = {
       optional: false,
     },
   ],
-};
-const tables = [users, orders];
-const known = tableIndex(tables);
-const relations = toEdges(tables, 20);
+});
+const relations = toEdges([users, orders], 20);
+
+/** A touch as `flows.json` carries one: the name the SQL wrote, and the node
+ *  `craber-core` resolved it to — none for a table the diagram does not have. */
+function touch(name: string, access: Touch["access"], over: Partial<Touch> = {}): Touch {
+  const tableId = { users: "public.users", orders: "public.orders" }[name];
+  return { table: { name }, ...(tableId ? { tableId } : {}), access, columns: [], values: [], ...over };
+}
+
+/** One end of a join, resolved the same way. */
+function end(name: "users" | "orders", column: string): ColumnRef {
+  return { table: { name }, tableId: `public.${name}`, column };
+}
 
 const select: Step = {
   kind: "select",
   sql: "SELECT …",
   touches: [
-    { table: { name: "users" }, access: "read", columns: ["id"] },
-    { table: { name: "orders" }, access: "read", columns: ["user_id"] },
+    touch("users", "read", { columns: ["id"] }),
+    touch("orders", "read", { columns: ["user_id"] }),
   ],
   joins: [
     {
       // Written the other way round from the foreign key, as SQL often is.
-      left: { table: { name: "users" }, column: "id" },
-      right: { table: { name: "orders" }, column: "user_id" },
+      left: end("users", "id"),
+      right: end("orders", "user_id"),
     },
   ],
 };
 
 describe("stepLit", () => {
-  it("resolves unqualified tables to their nodes", () => {
-    const lit = stepLit(select, relations, known);
+  it("lights the node each name was resolved to", () => {
+    const lit = stepLit(select, relations);
     expect([...lit.access]).toEqual([
       ["public.users", "read"],
       ["public.orders", "read"],
@@ -62,7 +64,7 @@ describe("stepLit", () => {
   });
 
   it("lights the relationship a join runs along, either way round", () => {
-    const lit = stepLit(select, relations, known);
+    const lit = stepLit(select, relations);
     expect(lit.edges.size).toBe(1);
     expect([...lit.edges]).toEqual(relations.map((edge) => edge.id));
   });
@@ -72,12 +74,12 @@ describe("stepLit", () => {
       ...select,
       joins: [
         {
-          left: { table: { name: "users" }, column: "id" },
-          right: { table: { name: "orders" }, column: "id" },
+          left: end("users", "id"),
+          right: end("orders", "id"),
         },
       ],
     };
-    expect(stepLit(step, relations, known).edges.size).toBe(0);
+    expect(stepLit(step, relations).edges.size).toBe(0);
   });
 
   it("keeps the strongest access when a table is touched twice", () => {
@@ -85,20 +87,22 @@ describe("stepLit", () => {
       kind: "update",
       sql: "UPDATE …",
       touches: [
-        { table: { name: "orders" }, access: "read" },
-        { table: { name: "orders" }, access: "write", columns: ["id"] },
+        touch("orders", "read"),
+        touch("orders", "write", { columns: ["id"] }),
       ],
+      joins: [],
     };
-    expect(stepLit(step, relations, known).access.get("public.orders")).toBe("write");
+    expect(stepLit(step, relations).access.get("public.orders")).toBe("write");
   });
 
   it("lights nothing for a table the diagram does not have", () => {
     const step: Step = {
       kind: "delete",
       sql: "DELETE …",
-      touches: [{ table: { name: "coupons" }, access: "delete" }],
+      touches: [touch("coupons", "delete")],
+      joins: [],
     };
-    expect(stepLit(step, relations, known).access.size).toBe(0);
+    expect(stepLit(step, relations).access.size).toBe(0);
   });
 });
 
@@ -108,9 +112,10 @@ describe("stepTarget", () => {
       kind: "insert",
       sql: "INSERT …",
       touches: [
-        { table: { name: "orders" }, access: "read" },
-        { table: { name: "archive" }, access: "write" },
+        touch("orders", "read"),
+        touch("archive", "write"),
       ],
+      joins: [],
     };
     expect(stepTarget(step)).toBe("archive");
   });
@@ -125,26 +130,25 @@ describe("stepLit's values", () => {
     kind: "update",
     sql: "UPDATE orders SET total = 59.80 WHERE id = 100 AND total > 0",
     touches: [
-      {
-        table: { name: "orders" },
-        access: "write",
+      touch("orders", "write", {
         columns: ["total", "id"],
         values: [
           { column: "total", kind: "filter", text: "> 0" },
           { column: "total", kind: "set", text: "59.80" },
           { column: "id", kind: "filter", text: "= 100" },
         ],
-      },
+      }),
     ],
+    joins: [],
   };
 
   it("groups values by node and column, what is set before the conditions", () => {
-    const orders = stepLit(update, relations, known).values.get("public.orders");
+    const orders = stepLit(update, relations).values.get("public.orders");
     expect(orders?.get("total")?.map(valueLabel)).toEqual(["← 59.80", "> 0"]);
     expect(orders?.get("id")?.map(valueLabel)).toEqual(["= 100"]);
   });
 
   it("has no entry for a table without values", () => {
-    expect(stepLit(select, relations, known).values.size).toBe(0);
+    expect(stepLit(select, relations).values.size).toBe(0);
   });
 });

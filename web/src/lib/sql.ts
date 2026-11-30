@@ -23,20 +23,19 @@ import type {
 
 /** The whole schema as a single SQL script. */
 export function schemaSql(schema: Schema): string {
-  const tables = schema.tables ?? [];
-  const enums = schema.enums ?? [];
+  const { tables, enums } = schema;
   // Foreign keys go in their own pass at the end rather than inside the
   // `CREATE TABLE`: a schema is a graph and any table order would otherwise
   // reference something that does not exist yet.
   const constraints = tables.flatMap((table) =>
-    (table.fks ?? []).map((fk) => foreignKeySql(table, fk)),
+    table.fks.map((fk) => foreignKeySql(table, fk)),
   );
 
   const sections = [
     header(schema),
     ...enums.map(enumSql),
     ...tables.map(tableSql),
-    ...tables.flatMap((table) => (table.indexes ?? []).map((index) => indexSql(table, index))),
+    ...tables.flatMap((table) => table.indexes.map((index) => indexSql(table, index))),
     ...constraints,
   ];
   return `${sections.filter(Boolean).join("\n\n")}\n`;
@@ -50,8 +49,8 @@ export function schemaSql(schema: Schema): string {
 export function tableDdl(table: Table): string {
   return [
     tableSql(table),
-    ...(table.indexes ?? []).map((index) => indexSql(table, index)),
-    ...(table.fks ?? []).map((fk) => foreignKeySql(table, fk)),
+    ...table.indexes.map((index) => indexSql(table, index)),
+    ...table.fks.map((fk) => foreignKeySql(table, fk)),
   ].join("\n\n");
 }
 
@@ -74,8 +73,8 @@ function enumSql(type: EnumType): string {
 }
 
 function tableSql(table: Table): string {
-  const columns = (table.columns ?? []).map(columnSql);
-  const pk = table.pk ?? [];
+  const columns = table.columns.map(columnSql);
+  const { pk } = table;
   if (pk.length > 0) columns.push(`PRIMARY KEY (${columnList(pk)})`);
 
   const body = columns.length > 0 ? `\n  ${columns.join(",\n  ")}\n` : "";
@@ -133,7 +132,7 @@ function tableName(table: Table): string {
 
 /**
  * A reference is written as it was read. An unqualified one stays unqualified:
- * `qualifiedName` resolution is for matching nodes on the canvas, and guessing
+ * `refTableId` is for matching nodes on the canvas, and guessing
  * a namespace here would put a table in the SQL that the source never named.
  */
 function refName(ref: TableRef): string {
