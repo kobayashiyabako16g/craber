@@ -1,10 +1,9 @@
-//! `schema.md`: the site's schema as text, for a reader that is not a browser.
+//! The schema as Markdown, for a reader that is not a browser.
 //!
-//! Written for an AI agent handed the site's URL, which cannot read the canvas
-//! and wants every fact a query needs — which column joins to which, what may be NULL — in as
-//! few tokens as possible. `schema.json` has the facts but also every table's
-//! coordinates, and Mermaid's `erDiagram` has no way to say nullability,
-//! defaults, indexes, referential actions or enum values.
+//! Written for an AI agent, which cannot read the canvas and wants every fact a
+//! query needs — which column joins to which, what may be NULL — in as few
+//! tokens as possible. `schema.json` has the facts but also every table's
+//! coordinates. A published site carries this as `schema.md`.
 //!
 //! Sections a table does not have are left out rather than written empty: a
 //! heading over nothing is tokens that say nothing.
@@ -21,11 +20,12 @@ pub(crate) fn encode(schema: &Schema) -> String {
     if !schema.enums().is_empty() {
         out.push_str("\n## Enums\n\n");
         for enumeration in schema.enums() {
-            let name = match enumeration.schema.as_deref() {
-                Some(schema) if !schema.is_empty() => format!("{schema}.{}", enumeration.name),
-                _ => enumeration.name.clone(),
-            };
-            let _ = writeln!(out, "- {name}: {}", enumeration.values.join(", "));
+            let _ = writeln!(
+                out,
+                "- {}: {}",
+                enumeration.qualified_name(),
+                enumeration.values.join(", ")
+            );
         }
     }
     out

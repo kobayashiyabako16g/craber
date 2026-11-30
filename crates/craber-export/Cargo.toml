@@ -1,6 +1,6 @@
 [package]
 name         = "craber-export"
-description  = "Output formats for CrabER: schema.json and flows.json"
+description  = "Output formats for CrabER: schema.json, Markdown and flows.json"
 version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true

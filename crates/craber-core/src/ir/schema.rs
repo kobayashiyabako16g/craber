@@ -402,3 +402,10 @@ pub struct EnumType {
     pub name: String,
     pub values: Vec<String>,
 }
+
+impl EnumType {
+    /// `schema.name` when namespaced, otherwise just `name`.
+    pub fn qualified_name(&self) -> String {
+        qualified_name(self.schema.as_deref(), &self.name)
+    }
+}

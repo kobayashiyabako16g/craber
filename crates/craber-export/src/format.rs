@@ -21,6 +21,8 @@ pub enum Format {
     // the default: it is the format that cannot be wrong about the schema.
     #[default]
     Json,
+    /// Every table, column, key, index and enum as text, without coordinates.
+    Markdown,
     /// The workflows given with `--flow`, as `flows.json`. Not a drawing of the
     /// schema, but the file the viewer plays back over one.
     Flows,
@@ -28,7 +30,7 @@ pub enum Format {
 
 impl Format {
     /// Every format, in the order `--help` lists them.
-    pub const ALL: [Self; 2] = [Self::Json, Self::Flows];
+    pub const ALL: [Self; 3] = [Self::Json, Self::Markdown, Self::Flows];
 
     /// The spelling the CLI and `craber.toml` both accept.
     ///
@@ -37,6 +39,7 @@ impl Format {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Json => "json",
+            Self::Markdown => "markdown",
             Self::Flows => "flows",
         }
     }
@@ -116,9 +119,10 @@ mod tests {
     fn all_lists_every_format_once() {
         let position = |format: Format| match format {
             Format::Json => 0,
-            Format::Flows => 1,
+            Format::Markdown => 1,
+            Format::Flows => 2,
         };
-        assert_eq!(Format::ALL.map(position), [0, 1]);
+        assert_eq!(Format::ALL.map(position), [0, 1, 2]);
     }
 
     #[test]

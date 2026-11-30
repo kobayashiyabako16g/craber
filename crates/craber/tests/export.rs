@@ -14,6 +14,23 @@ fn exports_the_fixture_as_json() {
     insta::assert_json_snapshot!(schema);
 }
 
+/// The text a published site carries as `schema.md`, without building a site.
+#[test]
+fn exports_the_schema_as_markdown() {
+    let output = craber(&[
+        "export",
+        "--file",
+        fixture("tiny.sql").to_str().unwrap(),
+        "--format",
+        "markdown",
+    ]);
+    assert!(output.status.success());
+    let markdown = String::from_utf8(output.stdout).expect("utf-8");
+    assert!(markdown.starts_with("# tiny\n"), "{markdown:.80}");
+    assert!(markdown.contains("\n## public.users\n"), "{markdown:.200}");
+    assert!(!markdown.contains("\"position\""), "no coordinates");
+}
+
 #[test]
 fn warnings_go_to_stderr_so_stdout_stays_pipeable() {
     let output = craber(&["export", "--file", fixture("tiny.sql").to_str().unwrap()]);

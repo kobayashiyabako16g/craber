@@ -18,6 +18,9 @@ include = ["src/**", "build.rs", "bundle/**", "Cargo.toml"]
 
 [dependencies]
 craber-core = { workspace = true }
+# For `schema.md`: the site publishes the same text `export --format markdown`
+# writes, rather than keeping an encoder of its own.
+craber-export = { workspace = true }
 
 serde_json  = { workspace = true }
 thiserror   = { workspace = true }

@@ -548,6 +548,7 @@ name = "craber-site"
 version = "0.6.0"
 dependencies = [
  "craber-core",
+ "craber-export",
  "serde_json",
  "thiserror",
 ]

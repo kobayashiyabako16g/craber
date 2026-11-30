@@ -14,6 +14,7 @@
 //! never went through it encodes as a diagram with every table at the origin.
 
 mod format;
+mod markdown;
 
 pub use crate::format::{Format, UnknownFormat};
 
@@ -25,6 +26,12 @@ pub enum Error {
     Json(#[from] serde_json::Error),
 }
 
+/// The schema as Markdown: [`Format::Markdown`] without the `Result`, since
+/// writing text cannot fail. A site publishes this beside its `schema.json`.
+pub fn markdown(schema: &Schema) -> String {
+    markdown::encode(schema)
+}
+
 /// Encode a laid-out schema in `format`.
 ///
 /// `flows` is read only by [`Format::Flows`]; every other format is a drawing
@@ -32,6 +39,7 @@ pub enum Error {
 pub fn encode(schema: &Schema, flows: &Flows, format: Format) -> Result<String, Error> {
     match format {
         Format::Json => Ok(serde_json::to_string_pretty(schema)?),
+        Format::Markdown => Ok(markdown(schema)),
         Format::Flows => Ok(serde_json::to_string_pretty(flows)?),
     }
 }
