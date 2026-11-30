@@ -12,11 +12,9 @@
 
 use std::path::{Path, PathBuf};
 
-use anyhow::Context;
-
 use crate::commands::report;
 use crate::options::Input;
-use crate::{pipeline, server, sql_files, workflows};
+use crate::{pipeline, server};
 
 /// Spawn the poller. `path` is known to be a file or a directory:
 /// [`crate::options`] refuses `--watch` on a live connection while the
@@ -31,15 +29,8 @@ pub(crate) fn reload_on_change(site: server::Site, path: PathBuf, input: Input) 
         tracing::info!(path = %path.display(), "watching for schema files added or removed");
     }
     let mut unlisted: Option<String> = None;
-    let mut watched = move |flows: &[PathBuf]| -> Vec<PathBuf> {
-        let listed = schema_files(&path).and_then(|schema| {
-            let flows = workflows::files(flows)?
-                .value
-                .into_iter()
-                .map(|file| file.path);
-            Ok(schema.into_iter().chain(flows).collect())
-        });
-        match listed {
+    let mut watched = move |input: &Input| -> Vec<PathBuf> {
+        match pipeline::input_files(input) {
             Ok(files) => {
                 unlisted = None;
                 files
@@ -63,7 +54,7 @@ pub(crate) fn reload_on_change(site: server::Site, path: PathBuf, input: Input) 
             })
             .collect()
     };
-    let mut last = stamps(watched(&input.flows));
+    let mut last = stamps(watched(&input));
 
     for (path, _) in &last {
         tracing::info!(path = %path.display(), "watching — reload the page after a change");
@@ -75,7 +66,7 @@ pub(crate) fn reload_on_change(site: server::Site, path: PathBuf, input: Input) 
     std::thread::spawn(move || {
         loop {
             std::thread::sleep(std::time::Duration::from_secs(1));
-            let current = stamps(watched(&input.flows));
+            let current = stamps(watched(&input));
             if current == last {
                 continue;
             }
@@ -94,16 +85,6 @@ pub(crate) fn reload_on_change(site: server::Site, path: PathBuf, input: Input) 
             }
         }
     });
-}
-
-/// The schema's own files: `path` itself, or the `.sql` files beneath it that
-/// are read.
-fn schema_files(path: &Path) -> anyhow::Result<Vec<PathBuf>> {
-    if !path.is_dir() {
-        return Ok(vec![path.to_path_buf()]);
-    }
-    sql_files::schema_under(path)
-        .with_context(|| format!("reading schema directory {}", path.display()))
 }
 
 fn stamp(path: &Path) -> Option<std::time::SystemTime> {

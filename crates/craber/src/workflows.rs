@@ -1,7 +1,8 @@
 //! The workflow files `--flow` names, and reading one against the diagram.
 //!
-//! Separate from [`crate::pipeline`] because `--watch` needs the list of files
-//! on its own, every second, without loading anything.
+//! Listing ([`files`]) is separate from reading ([`read`]) because `--watch`
+//! needs the list on its own, every second, without loading anything — see
+//! [`crate::pipeline::input_files`].
 
 use std::path::PathBuf;
 
