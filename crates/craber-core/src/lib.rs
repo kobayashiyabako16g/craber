@@ -5,12 +5,6 @@
 //! `schema.json`. That makes these types a public wire format rather than an
 //! internal convenience: see [`SCHEMA_VERSION`].
 
-// The generator for `web/src/generated`, run by its own unit tests — so it is
-// test-only code, and compiled only then. It used to be `pub mod`, which put a
-// generator in a published crate's public API so that an integration test
-// could reach it. See the module docs for why generating is a test at all.
-#[cfg(test)]
-mod codegen;
 // Private, and re-exported below: one path to each item, `craber_core::Table`,
 // rather than three.
 mod diagnostic;
@@ -22,7 +16,6 @@ mod geometry;
 mod index;
 mod ir;
 mod normalize;
-mod theme;
 
 pub use diagnostic::{Diagnostic, Outcome};
 pub use dialect::{Dialect, UnknownDialect};
@@ -38,4 +31,3 @@ pub use ir::{
     Action, Cardinality, Column, EnumType, ForeignKey, Position, SCHEMA_FILE, SCHEMA_VERSION,
     Schema, Table, TableIndex, TableRef,
 };
-pub use theme::{Chrome, Theme};

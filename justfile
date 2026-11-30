@@ -21,13 +21,14 @@ lint:
 test:
     cargo test --workspace
 
-# Runs the whole craber-core suite rather than naming the two generator tests:
+# Runs both crates' whole suites rather than naming the generator tests:
 # `cargo test` takes only one filter, and a new generator should not have to
-# remember to add itself here.
+# remember to add itself here. craber-core writes the types (ts-rs),
+# craber-tokens the design tokens.
 #
 # Regenerate the TypeScript types and design tokens the web app gets from Rust
 bindings:
-    cargo test -p craber-core
+    cargo test -p craber-core -p craber-tokens
 
 # Everything CI runs on the Rust side
 # Rust and the frontend's own checks: a web change that breaks the typecheck or

@@ -34,8 +34,8 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
-      # Both are written by `cargo test -p craber-core`: the types by ts-rs, the
-      # design tokens by tests/generated_tokens.rs. Stale output means the Rust
+      # Both are written by the test step above: the types by ts-rs in
+      # craber-core, the design tokens by craber-tokens. Stale output means the Rust
       # definition and the browser disagree, which is how a diagram ends up with
       # overlapping tables.
       - name: Generated frontend sources are up to date

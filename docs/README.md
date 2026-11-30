@@ -19,6 +19,7 @@ crates/
   craber-layout     IR → table positions (Sugiyama-style layered layout)
   craber-export     The formats `export --format` names
   craber-site       The static site: the web bundle + one schema.json
+  craber-tokens     Design tokens → web/src/generated (run by `just bindings`; not published)
   craber            The `craber` CLI
 web/              React + React Flow frontend
 fixtures/         Schemas used by the tests

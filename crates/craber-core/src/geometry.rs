@@ -1,28 +1,28 @@
 //! How big a node is: the numbers, and the two rules that use them.
 //!
-//! Separate from [`theme`](crate::theme) because size and colour are different
-//! questions with different audiences. A wrong colour is a diagram that looks
-//! off; a wrong size is a diagram whose tables overlap, because the layout
-//! reserved a box the browser then drew something bigger into.
+//! Here, and not with the colours in `craber-tokens`, because size and colour
+//! are different questions with different audiences. A wrong colour is a
+//! diagram that looks off; a wrong size is a diagram whose tables overlap,
+//! because the layout reserved a box the browser then drew something bigger
+//! into.
 //!
 //! This lives in `craber-core` rather than in `craber-layout` because the
-//! stylesheet is generated from the same numbers (`codegen`), and the layout
+//! stylesheet is generated from the same numbers (by `craber-tokens`), and the layout
 //! and the browser must agree to the pixel.
 
 use crate::ir::Table;
 
 /// Declare the node metrics: each one paired with the custom property that
-/// carries it into the browser, the way `theme`'s `palette!` pairs a colour.
+/// carries it into the browser, the way `craber-tokens` pairs a colour.
 ///
 /// The pairing used to be a doc comment on each constant plus a hand-written
-/// list in `codegen`, two places that had to be kept in step by hand.
+/// list in the generator, two places that had to be kept in step by hand.
 macro_rules! metrics {
     ($( $(#[$meta:meta])* $name:ident = $value:literal => $token:literal ),* $(,)?) => {
         $( $(#[$meta])* pub const $name: f32 = $value; )*
 
-        /// Every metric the stylesheet carries, with its custom property.
-        #[cfg_attr(not(test), allow(dead_code, reason = "read by codegen, which is test-only"))]
-        pub(crate) const TOKENS: &[(&str, f32)] = &[ $( ($token, $name), )* ];
+        /// Every metric here the stylesheet carries, with its custom property.
+        pub const TOKENS: &[(&str, f32)] = &[ $( ($token, $name), )* ];
     };
 }
 
@@ -39,10 +39,6 @@ pub mod metrics {
         HEADER_CONTENT = 40.0 => "--craber-node-header",
         /// One column row's height.
         ROW_CONTENT = 22.0 => "--craber-node-row",
-        /// Web-only; here so the stylesheet has one source.
-        SIDEBAR_WIDTH = 230.0 => "--craber-sidebar-width",
-        /// The node corner.
-        RADIUS = 8.0 => "--craber-radius",
     }
 
     /// `.craber-node`'s own border, top and bottom.

@@ -36,6 +36,7 @@ $ just web-build   # typecheck and build the frontend
 | `craber-layout` | IR → table positions |
 | `craber-export` | The formats `--format` names, and the dispatch between them |
 | `craber-site` | The static site `build` writes and `serve` hands out |
+| `craber-tokens` | The web app's colours and sizes, and the generator that writes them to `web/src/generated`. Not published |
 | `craber` | The CLI |
 
 A new output format is taught to `craber-export` and nowhere else — the binary

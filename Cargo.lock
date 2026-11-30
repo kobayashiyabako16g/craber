@@ -554,6 +554,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "craber-tokens"
+version = "0.6.0"
+dependencies = [
+ "craber-core",
+]
+
+[[package]]
 name = "crc"
 version = "3.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
