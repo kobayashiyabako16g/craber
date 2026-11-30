@@ -55,7 +55,6 @@ describe("key columns", () => {
           refColumns: ["tenant_id", "id"],
           onDelete: "noAction",
           onUpdate: "noAction",
-          inferred: false,
           cardinality: "manyToOne",
           optional: false,
         },

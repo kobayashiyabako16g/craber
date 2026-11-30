@@ -4,7 +4,7 @@ import { schemaSql, sqlFileName, tableDdl } from "./sql";
 import type { Schema } from "@/types";
 
 const shop: Schema = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   name: "shop",
   tables: [
     {
@@ -31,7 +31,6 @@ const shop: Schema = {
           refColumns: ["id"],
           onDelete: "cascade",
           onUpdate: "noAction",
-          inferred: false,
           cardinality: "manyToOne",
           optional: true,
         },
@@ -56,27 +55,6 @@ describe("schemaSql", () => {
     expect(schemaSql(shop)).toContain("ON DELETE CASCADE");
   });
 
-  /**
-   * A dashed edge is CrabER's guess, not a constraint anybody declared.
-   * Emitting it as DDL would put a constraint into a database that never had
-   * one, so it is counted in the header instead.
-   */
-  it("leaves an inferred key out of the DDL and says so", () => {
-    const guessed: Schema = {
-      ...shop,
-      tables: [
-        shop.tables![0]!,
-        {
-          ...shop.tables![1]!,
-          fks: [{ ...shop.tables![1]!.fks![0]!, inferred: true }],
-        },
-      ],
-    };
-    const sql = schemaSql(guessed);
-    expect(sql).not.toContain("ADD CONSTRAINT");
-    expect(sql).toMatch(/--.*inferred/i);
-  });
-
   it("quotes identifiers the standard way whatever dialect they came from", () => {
     expect(schemaSql(shop)).toContain('"users"');
   });
@@ -88,7 +66,7 @@ describe("schemaSql", () => {
   });
 
   it("writes something for a schema with no tables at all", () => {
-    expect(schemaSql({ schemaVersion: 2, name: "empty" })).toContain("empty");
+    expect(schemaSql({ schemaVersion: 3, name: "empty" })).toContain("empty");
   });
 });
 
@@ -111,24 +89,19 @@ describe("tableDdl", () => {
     );
   });
 
-  it("leaves an inferred key out, as the export does", () => {
-    const [, orders] = shop.tables ?? [];
-    const guessed = { ...orders!, fks: (orders!.fks ?? []).map((fk) => ({ ...fk, inferred: true })) };
-    expect(tableDdl(guessed)).not.toContain("FOREIGN KEY");
-  });
 });
 
 describe("sqlFileName", () => {
   it("names the file after the schema", () => {
-    expect(sqlFileName({ schemaVersion: 2, name: "shop" })).toBe("shop.sql");
+    expect(sqlFileName({ schemaVersion: 3, name: "shop" })).toBe("shop.sql");
   });
 
   /** The name comes from a filename or a database name, so it is not trusted. */
   it("strips what does not belong in a filename", () => {
-    expect(sqlFileName({ schemaVersion: 2, name: "my shop/../db" })).toBe("my-shop-..-db.sql");
+    expect(sqlFileName({ schemaVersion: 3, name: "my shop/../db" })).toBe("my-shop-..-db.sql");
   });
 
   it("falls back rather than producing a bare extension", () => {
-    expect(sqlFileName({ schemaVersion: 2, name: "///" })).toBe("schema.sql");
+    expect(sqlFileName({ schemaVersion: 3, name: "///" })).toBe("schema.sql");
   });
 });

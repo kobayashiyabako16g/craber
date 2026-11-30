@@ -3,9 +3,9 @@
 //! The only stage that knows how big a node is. Everything before it works in
 //! node ids; from here on the numbers are diagram units.
 
-use craber_core::{Detail, Schema};
+use craber_core::Schema;
 
-use super::{Direction, LEVELS, Layered, Placement, SugiyamaLayout, median, sweep};
+use super::{Direction, Layered, Placement, SugiyamaLayout, median, sweep};
 use craber_core::{metrics::NODE_WIDTH, node_size};
 
 /// Space reserved across a layer for a routing dummy — the placeholder a long
@@ -16,11 +16,9 @@ const DUMMY_SPAN: f32 = 24.0;
 impl SugiyamaLayout {
     /// Stage 4: the layer decides x, the neighbours decide y.
     ///
-    /// The two axes are independent here, which is what lets the detail levels
-    /// share a layout. A layer's x comes from node widths, and those never
-    /// change; only the spread down a layer depends on how tall the nodes are,
-    /// so each level gets its own pass over that axis and none of them moves a
-    /// table sideways.
+    /// The two axes are independent here: a layer's x comes from node widths,
+    /// which are all the same, and only the spread down a layer depends on how
+    /// tall the nodes are.
     pub(super) fn coordinates(&self, schema: &Schema, graph: &Layered) -> Placement {
         // x: one column per layer, each as wide as a node. A layer holding
         // nothing but routing dummies is a corridor for edges, not a column of
@@ -38,48 +36,34 @@ impl SugiyamaLayout {
         }
         let width = left - self.layer_gap;
 
-        // y: down each layer, per detail level, since that is the axis node
-        // heights are measured on.
-        let spans: [Vec<f32>; LEVELS] = std::array::from_fn(|level| {
-            graph
-                .table
-                .iter()
-                .map(|node| {
-                    node.map_or(DUMMY_SPAN, |t| {
-                        node_size(&schema.tables[t], Detail::ALL[level]).1
-                    })
-                })
-                .collect()
-        });
-        let centres: [Vec<f32>; LEVELS] =
-            std::array::from_fn(|level| self.down_each_layer(graph, &spans[level]));
+        // y: down each layer, since that is the axis node heights are
+        // measured on.
+        let spans: Vec<f32> = graph
+            .table
+            .iter()
+            .map(|node| node.map_or(DUMMY_SPAN, |t| node_size(&schema.tables[t]).1))
+            .collect();
+        let centres = self.down_each_layer(graph, &spans);
 
         let mut tables = Vec::new();
-        let mut tops = [f32::MAX; LEVELS];
-        let mut heights = [f32::MIN; LEVELS];
+        let mut top = f32::MAX;
+        let mut bottom = f32::MIN;
         for (i, layer) in graph.layers.iter().enumerate() {
             for &node in layer {
                 let Some(table) = graph.table[node] else {
                     continue;
                 };
-                let ys: [f32; LEVELS] =
-                    std::array::from_fn(|level| centres[level][node] - spans[level][node] / 2.0);
-                tables.push((table, lefts[i], ys));
-                for (level, (top, height)) in tops.iter_mut().zip(&mut heights).enumerate() {
-                    *top = top.min(ys[level]);
-                    *height = height.max(ys[level] + spans[level][node]);
-                }
+                let y = centres[node] - spans[node] / 2.0;
+                tables.push((table, lefts[i], y));
+                top = top.min(y);
+                bottom = bottom.max(y + spans[node]);
             }
         }
-        // Top-left of the diagram to the origin, at every level.
+        // Top-left of the diagram to the origin.
         for entry in &mut tables {
-            for (y, top) in entry.2.iter_mut().zip(tops) {
-                *y -= top;
-            }
+            entry.2 -= top;
         }
-        for (height, top) in heights.iter_mut().zip(tops) {
-            *height -= top;
-        }
+        let height = bottom - top;
         // Draw order follows the schema, so a caller reading positions back out
         // sees them in the order the tables were declared.
         tables.sort_by_key(|&(table, ..)| table);
@@ -87,7 +71,7 @@ impl SugiyamaLayout {
         Placement {
             tables,
             width,
-            heights,
+            height,
         }
     }
 

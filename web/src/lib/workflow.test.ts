@@ -26,7 +26,6 @@ const orders: Table = {
       refColumns: ["id"],
       onDelete: "noAction",
       onUpdate: "noAction",
-      inferred: false,
       cardinality: "manyToOne",
       optional: false,
     },

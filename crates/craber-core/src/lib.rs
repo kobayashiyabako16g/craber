@@ -31,11 +31,11 @@ pub use flow::{
     Access, ColumnRef, ColumnValue, FLOWS_FILE, FLOWS_VERSION, Flows, Join, Step, StepKind, Touch,
     ValueKind, Workflow,
 };
-pub use geometry::{metrics, node_size, visible_columns};
+pub use geometry::{metrics, node_size};
 pub use index::{Edge, SchemaIndex, TableId};
 pub use ir::{
-    Action, Cardinality, Column, Detail, EnumType, ForeignKey, Position, Positions, SCHEMA_FILE,
-    SCHEMA_VERSION, Schema, Table, TableIndex, TableRef,
+    Action, Cardinality, Column, EnumType, ForeignKey, Position, SCHEMA_FILE, SCHEMA_VERSION,
+    Schema, Table, TableIndex, TableRef,
 };
 pub use milestone::Milestone;
 pub use normalize::normalize;

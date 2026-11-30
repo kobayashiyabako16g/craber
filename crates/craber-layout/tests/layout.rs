@@ -7,7 +7,7 @@
 //! picture.
 
 use craber_core::node_size;
-use craber_core::{Column, Detail, ForeignKey, Schema, Table, TableRef};
+use craber_core::{Column, ForeignKey, Schema, Table, TableRef};
 use craber_layout::{Layout, SugiyamaLayout};
 
 /// `users <- orders <- order_items`, plus a table that relates to nothing.
@@ -38,11 +38,10 @@ fn table(name: &str, columns: &[&str], fks: &[(&str, &str, &str)]) -> Table {
     table
 }
 
-/// `(left, top, right, bottom)` of a table's node at one detail level, once it
-/// has been placed.
-fn rect(table: &Table, detail: Detail) -> (f32, f32, f32, f32) {
-    let position = table.positions.expect("every table is placed").at(detail);
-    let (width, height) = node_size(table, detail);
+/// `(left, top, right, bottom)` of a table's node, once it has been placed.
+fn rect(table: &Table) -> (f32, f32, f32, f32) {
+    let position = table.position.expect("every table is placed");
+    let (width, height) = node_size(table);
     (
         position.x,
         position.y,
@@ -51,15 +50,8 @@ fn rect(table: &Table, detail: Detail) -> (f32, f32, f32, f32) {
     )
 }
 
-/// A table's `x` at the level the CLI draws.
 fn left(schema: &Schema, name: &str) -> f32 {
-    schema
-        .table(name)
-        .unwrap()
-        .positions
-        .unwrap()
-        .at(Detail::FULL)
-        .x
+    schema.table(name).unwrap().position.unwrap().x
 }
 
 fn laid_out(mut schema: Schema) -> Schema {
@@ -70,7 +62,7 @@ fn laid_out(mut schema: Schema) -> Schema {
 #[test]
 fn every_table_gets_a_position() {
     let schema = laid_out(shop());
-    assert!(schema.tables.iter().all(|t| t.positions.is_some()));
+    assert!(schema.tables.iter().all(|t| t.position.is_some()));
 }
 
 #[test]
@@ -109,59 +101,18 @@ fn disconnected_tables_are_packed_without_overlapping() {
     assert_no_overlaps(&laid_out(schema));
 }
 
-/// Every detail level is a diagram in its own right, so each one has to be free
-/// of overlaps — a shorter node must not let the layer above slide into it.
 fn assert_no_overlaps(schema: &Schema) {
-    for detail in Detail::ALL {
-        let rects: Vec<_> = schema.tables.iter().map(|t| rect(t, detail)).collect();
-        for (i, a) in rects.iter().enumerate() {
-            for (j, b) in rects.iter().enumerate().skip(i + 1) {
-                let overlaps = a.0 < b.2 && b.0 < a.2 && a.1 < b.3 && b.1 < a.3;
-                assert!(
-                    !overlaps,
-                    "at {detail:?}, {} at {a:?} overlaps {} at {b:?}",
-                    schema.tables[i].name, schema.tables[j].name
-                );
-            }
-        }
-    }
-}
-
-/// Switching the detail level must not move a table sideways: the reader is
-/// looking at one table when they change it, and horizontal movement would cost
-/// them the diagram they had oriented themselves in.
-#[test]
-fn the_detail_level_changes_heights_only() {
-    let schema = laid_out(shop());
-    for table in &schema.tables {
-        let positions = table.positions.unwrap();
-        let x = positions.at(Detail::FULL).x;
-        for detail in Detail::ALL {
-            // Bit-for-bit: every level reads the same x out of the same pass,
-            // so anything else means a level computed its own.
+    let rects: Vec<_> = schema.tables.iter().map(rect).collect();
+    for (i, a) in rects.iter().enumerate() {
+        for (j, b) in rects.iter().enumerate().skip(i + 1) {
+            let overlaps = a.0 < b.2 && b.0 < a.2 && a.1 < b.3 && b.1 < a.3;
             assert!(
-                (positions.at(detail).x - x).abs() < f32::EPSILON,
-                "{} moved sideways at {detail:?}",
-                table.name
+                !overlaps,
+                "{} at {a:?} overlaps {} at {b:?}",
+                schema.tables[i].name, schema.tables[j].name
             );
         }
     }
-}
-
-/// A compact level is compact: fewer rows per node has to mean a shorter
-/// diagram, which is the whole reason the levels have their own coordinates.
-#[test]
-fn a_shorter_node_makes_for_a_shorter_diagram() {
-    let schema = laid_out(shop());
-    let height = |detail: Detail| {
-        schema
-            .tables
-            .iter()
-            .map(|t| rect(t, detail).3)
-            .fold(0.0_f32, f32::max)
-    };
-    assert!(height(Detail::TableName) < height(Detail::KeyOnly));
-    assert!(height(Detail::KeyOnly) < height(Detail::AllFields));
 }
 
 /// Circular foreign keys are unusual but legal, and a layering pass that met
@@ -175,7 +126,7 @@ fn circular_foreign_keys_terminate_and_place_everything() {
         table("c", &["id", "a_id"], &[("a_id", "a", "id")]),
     ];
     let schema = laid_out(schema);
-    assert!(schema.tables.iter().all(|t| t.positions.is_some()));
+    assert!(schema.tables.iter().all(|t| t.position.is_some()));
     assert_no_overlaps(&schema);
 }
 
@@ -191,7 +142,7 @@ fn a_self_reference_is_not_a_cycle() {
     )];
     let schema = laid_out(schema);
     // One table, one layer, one column: the only sensible place for it.
-    let position = schema.tables[0].positions.unwrap().at(Detail::FULL);
+    let position = schema.tables[0].position.unwrap();
     assert!(position.x.abs() < f32::EPSILON && position.y.abs() < f32::EPSILON);
 }
 
@@ -201,7 +152,7 @@ fn a_self_reference_is_not_a_cycle() {
 fn layout_is_deterministic() {
     let first = laid_out(shop());
     let second = laid_out(shop());
-    let positions = |s: &Schema| -> Vec<_> { s.tables.iter().map(|t| t.positions).collect() };
+    let positions = |s: &Schema| -> Vec<_> { s.tables.iter().map(|t| t.position).collect() };
     assert_eq!(positions(&first), positions(&second));
 }
 
@@ -210,19 +161,10 @@ fn layout_is_deterministic() {
 #[test]
 fn the_diagram_starts_at_the_origin() {
     let schema = laid_out(shop());
-    for detail in Detail::ALL {
-        let left = schema
-            .tables
-            .iter()
-            .map(|t| t.positions.unwrap().at(detail).x)
-            .fold(f32::MAX, f32::min);
-        let top = schema
-            .tables
-            .iter()
-            .map(|t| t.positions.unwrap().at(detail).y)
-            .fold(f32::MAX, f32::min);
-        assert_eq!((left, top), (0.0, 0.0), "at {detail:?}");
-    }
+    let corners = schema.tables.iter().map(|t| t.position.unwrap());
+    let left = corners.clone().map(|p| p.x).fold(f32::MAX, f32::min);
+    let top = corners.map(|p| p.y).fold(f32::MAX, f32::min);
+    assert_eq!((left, top), (0.0, 0.0));
 }
 
 #[test]
@@ -254,7 +196,7 @@ fn a_table_referenced_from_several_depths_still_leaves_room() {
     let lowest = schema
         .tables
         .iter()
-        .map(|t| t.positions.unwrap().at(Detail::FULL).y)
+        .map(|t| t.position.unwrap().y)
         .fold(0.0_f32, f32::max);
     assert!(lowest > 0.0, "expected more than one row");
 }

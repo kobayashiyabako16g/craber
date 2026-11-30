@@ -259,9 +259,6 @@ function RelationList({
           >
             <span className="craber-details-relation-head">
               <span className="craber-details-relation-name">{relationship.other}</span>
-              {relationship.inferred && (
-                <span className="craber-details-badge is-plain">inferred</span>
-              )}
               <span className="craber-details-badge is-fk">{relationship.cardinality}</span>
             </span>
             <span className="craber-details-relation-join">

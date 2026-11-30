@@ -17,8 +17,7 @@ fn wide() -> serde_json::Value {
     export_clean("wide.sql")
 }
 
-/// `(left, top, right, bottom)` for a table at the level the CLI draws,
-/// matching `craber_core::node_size`.
+/// `(left, top, right, bottom)` for a table, matching `craber_core::node_size`.
 ///
 /// The box comes from `craber_core::metrics` rather than from numbers
 /// written out here. Restating 260 and `42 + rows * 23` would make this test
@@ -27,8 +26,7 @@ fn wide() -> serde_json::Value {
 /// failure a size test exists to catch.
 fn rect(table: &serde_json::Value) -> (f64, f64, f64, f64) {
     let position = table
-        .get("positions")
-        .and_then(|positions| positions.get("allFields"))
+        .get("position")
         .unwrap_or_else(|| panic!("{} has no position", table["name"]));
     let x = position["x"].as_f64().unwrap();
     let y = position["y"].as_f64().unwrap();

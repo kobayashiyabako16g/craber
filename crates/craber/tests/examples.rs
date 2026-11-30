@@ -46,7 +46,7 @@ fn every_example_exports_a_laid_out_schema() {
         assert!(!tables.is_empty(), "{} produced no tables", path.display());
         for table in tables {
             assert!(
-                table["positions"]["allFields"].is_object(),
+                table["position"].is_object(),
                 "{}: table {} came out without a position",
                 path.display(),
                 table["name"]

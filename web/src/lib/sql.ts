@@ -29,15 +29,11 @@ export function schemaSql(schema: Schema): string {
   // `CREATE TABLE`: a schema is a graph and any table order would otherwise
   // reference something that does not exist yet.
   const constraints = tables.flatMap((table) =>
-    (table.fks ?? []).filter((fk) => !fk.inferred).map((fk) => foreignKeySql(table, fk)),
-  );
-  const inferred = tables.reduce(
-    (count, table) => count + (table.fks ?? []).filter((fk) => fk.inferred).length,
-    0,
+    (table.fks ?? []).map((fk) => foreignKeySql(table, fk)),
   );
 
   const sections = [
-    header(schema, inferred),
+    header(schema),
     ...enums.map(enumSql),
     ...tables.map(tableSql),
     ...tables.flatMap((table) => (table.indexes ?? []).map((index) => indexSql(table, index))),
@@ -55,7 +51,7 @@ export function tableDdl(table: Table): string {
   return [
     tableSql(table),
     ...(table.indexes ?? []).map((index) => indexSql(table, index)),
-    ...(table.fks ?? []).filter((fk) => !fk.inferred).map((fk) => foreignKeySql(table, fk)),
+    ...(table.fks ?? []).map((fk) => foreignKeySql(table, fk)),
   ].join("\n\n");
 }
 
@@ -65,19 +61,11 @@ export function sqlFileName(schema: Schema): string {
   return `${stem || "schema"}.sql`;
 }
 
-function header(schema: Schema, inferred: number): string {
-  const lines = [
+function header(schema: Schema): string {
+  return [
     `-- ${schema.name} — table definitions exported by CrabER.`,
     "-- Structure only: no privileges, ownership or data.",
-  ];
-  // The dashed edges are CrabER's guesses, not constraints anybody declared;
-  // writing them out as SQL would put them in the database for real.
-  if (inferred > 0) {
-    lines.push(
-      `-- ${inferred} inferred relationship${inferred === 1 ? "" : "s"} omitted: not declared in the schema.`,
-    );
-  }
-  return lines.join("\n");
+  ].join("\n");
 }
 
 function enumSql(type: EnumType): string {

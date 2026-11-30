@@ -9,7 +9,7 @@
 pub(crate) mod layout;
 pub(crate) mod schema;
 
-pub use crate::ir::layout::{Detail, Position, Positions};
+pub use crate::ir::layout::Position;
 pub use crate::ir::schema::{
     Action, Cardinality, Column, EnumType, ForeignKey, SCHEMA_FILE, SCHEMA_VERSION, Schema, Table,
     TableIndex, TableRef,

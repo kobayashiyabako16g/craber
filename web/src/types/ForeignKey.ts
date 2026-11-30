@@ -3,14 +3,7 @@ import type { Action } from "./Action";
 import type { Cardinality } from "./Cardinality";
 import type { TableRef } from "./TableRef";
 
-export type ForeignKey = { name?: string | null, columns: Array<string>, refTable: TableRef, refColumns: Array<string>, onDelete: Action, onUpdate: Action, 
-/**
- * True when this relation came from a naming convention (`user_id` →
- * `users.id`) rather than a declared constraint. Drawn as a dashed edge:
- * production databases very often lack the constraint but still have the
- * relationship, and the user needs to know which is which.
- */
-inferred: boolean, cardinality: Cardinality, 
+export type ForeignKey = { name?: string | null, columns: Array<string>, refTable: TableRef, refColumns: Array<string>, onDelete: Action, onUpdate: Action, cardinality: Cardinality, 
 /**
  * True when the foreign key's own columns are nullable, so a row need not
  * have a parent at all.

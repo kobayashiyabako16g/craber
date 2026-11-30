@@ -15,7 +15,7 @@ expression: schema
     }
   ],
   "name": "tiny",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "tables": [
     {
       "columns": [
@@ -49,19 +49,9 @@ expression: schema
       "pk": [
         "id"
       ],
-      "positions": {
-        "allFields": {
-          "x": 0.0,
-          "y": 45.0
-        },
-        "keyOnly": {
-          "x": 0.0,
-          "y": 47.75
-        },
-        "tableName": {
-          "x": 0.0,
-          "y": 25.5
-        }
+      "position": {
+        "x": 0.0,
+        "y": 45.0
       },
       "schema": "public"
     },
@@ -84,7 +74,6 @@ expression: schema
           "columns": [
             "user_id"
           ],
-          "inferred": false,
           "onDelete": "cascade",
           "onUpdate": "noAction",
           "optional": false,
@@ -101,19 +90,9 @@ expression: schema
       "pk": [
         "user_id"
       ],
-      "positions": {
-        "allFields": {
-          "x": 350.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 350.0,
-          "y": 0.0
-        },
-        "tableName": {
-          "x": 350.0,
-          "y": 0.0
-        }
+      "position": {
+        "x": 350.0,
+        "y": 0.0
       },
       "schema": "public"
     },
@@ -142,19 +121,9 @@ expression: schema
       "pk": [
         "id"
       ],
-      "positions": {
-        "allFields": {
-          "x": 0.0,
-          "y": 214.0
-        },
-        "keyOnly": {
-          "x": 0.0,
-          "y": 172.75
-        },
-        "tableName": {
-          "x": 0.0,
-          "y": 127.5
-        }
+      "position": {
+        "x": 0.0,
+        "y": 214.0
       },
       "schema": "public"
     },
@@ -195,7 +164,6 @@ expression: schema
           "columns": [
             "user_id"
           ],
-          "inferred": false,
           "onDelete": "cascade",
           "onUpdate": "noAction",
           "optional": false,
@@ -212,7 +180,6 @@ expression: schema
           "columns": [
             "coupon_id"
           ],
-          "inferred": false,
           "onDelete": "setNull",
           "onUpdate": "noAction",
           "optional": true,
@@ -238,19 +205,9 @@ expression: schema
       "pk": [
         "id"
       ],
-      "positions": {
-        "allFields": {
-          "x": 350.0,
-          "y": 147.0
-        },
-        "keyOnly": {
-          "x": 350.0,
-          "y": 125.0
-        },
-        "tableName": {
-          "x": 350.0,
-          "y": 102.0
-        }
+      "position": {
+        "x": 350.0,
+        "y": 147.0
       },
       "schema": "public"
     },
@@ -279,7 +236,6 @@ expression: schema
           "columns": [
             "order_id"
           ],
-          "inferred": false,
           "onDelete": "noAction",
           "onUpdate": "noAction",
           "optional": true,
@@ -304,19 +260,9 @@ expression: schema
       "pk": [
         "id"
       ],
-      "positions": {
-        "allFields": {
-          "x": 700.0,
-          "y": 84.5
-        },
-        "keyOnly": {
-          "x": 700.0,
-          "y": 62.5
-        },
-        "tableName": {
-          "x": 700.0,
-          "y": 51.0
-        }
+      "position": {
+        "x": 700.0,
+        "y": 84.5
       },
       "schema": "public"
     },
@@ -345,7 +291,6 @@ expression: schema
           "columns": [
             "order_id"
           ],
-          "inferred": false,
           "name": "order_items_order_id_fkey",
           "onDelete": "cascade",
           "onUpdate": "noAction",
@@ -364,19 +309,9 @@ expression: schema
         "order_id",
         "product_id"
       ],
-      "positions": {
-        "allFields": {
-          "x": 700.0,
-          "y": 253.5
-        },
-        "keyOnly": {
-          "x": 700.0,
-          "y": 209.5
-        },
-        "tableName": {
-          "x": 700.0,
-          "y": 153.0
-        }
+      "position": {
+        "x": 700.0,
+        "y": 253.5
       },
       "schema": "public"
     }

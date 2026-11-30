@@ -5,13 +5,8 @@
 //! introspection layers return an [`Outcome`] — a value *plus* the things that
 //! went wrong — instead of a `Result` that throws the whole schema away.
 
-use serde::{Deserialize, Serialize};
-use ts_rs::TS;
-
 /// How badly a [`Diagnostic`] affects the resulting schema.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Severity {
     /// Something was skipped; the rest of the schema is intact.
     Warning,
@@ -20,14 +15,11 @@ pub enum Severity {
 }
 
 /// One thing that went wrong while building a schema.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
     pub severity: Severity,
     pub message: String,
     /// The offending SQL statement or object name, when we have one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub context: Option<String>,
 }
 

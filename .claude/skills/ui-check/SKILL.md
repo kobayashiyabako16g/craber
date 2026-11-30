@@ -56,7 +56,6 @@ const s = await fetch("schema.json").then((r) => r.json());
 ({
   nodes: document.querySelectorAll(".react-flow__node").length,
   edges: document.querySelectorAll(".react-flow__edge").length,
-  inferred: document.querySelectorAll(".craber-edge-inferred").length,
   tables: s.tables.length,
   fks: s.tables.reduce((n, t) => n + (t.fks ?? []).length, 0),
 })
@@ -88,9 +87,6 @@ and fails in `response.json()` instead. The screen you get is the raw
 
 - **Overlapping nodes are not a CSS bug.** Positions come from `craber-layout`
   and the frontend never re-runs a layout. Fix it in `crates/craber-layout`.
-- **Inferred foreign keys are dashed.** `fk.inferred` maps to
-  `craber-edge-inferred`; a relationship CrabER guessed must never look like one
-  it read from a constraint.
 - **The wordmark is `CrabER`.** See the naming table in `CONTRIBUTING.md`.
 
 ## Do not

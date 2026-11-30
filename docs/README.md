@@ -34,9 +34,7 @@ two invariants that are easy to break by accident.
 Every output — static site, `serve`, single-file HTML, Mermaid — is
 rendered from the same `schema.json`, with table coordinates already baked in by
 `craber-layout`. The frontend receives positions and draws them; it never runs a
-layout of its own. Each table carries one position per detail level, because a
-node showing only its name is shorter than one showing every column. The
-diagram itself is drawn in one place only, the browser, so there is no second
+layout of its own. The diagram itself is drawn in one place only, the browser, so there is no second
 renderer to disagree with it.
 
 The TypeScript types in `web/src/types` are generated from the Rust IR by
@@ -71,7 +69,7 @@ dist/
   assets/index-<hash>.js   # compiled into the binary
   assets/index-<hash>.css
   favicon.svg
-  schema.json              # IR + table coordinates, one set per detail level
+  schema.json              # IR + table coordinates
   serve.json               # cache headers for hosts that read it
   .craber-build.json       # what this build wrote, so the next one can
                            # clear the previous bundle and nothing else

@@ -24,7 +24,6 @@ function fk(over: Partial<ForeignKey> = {}): ForeignKey {
     refColumns: ["id"],
     onDelete: "noAction",
     onUpdate: "noAction",
-    inferred: false,
     cardinality: "manyToOne",
     optional: false,
     ...over,
@@ -84,11 +83,9 @@ describe("toEdges", () => {
     return relation;
   }
 
-  it("carries the key's cardinality and whether it was inferred", () => {
+  it("carries the key's cardinality", () => {
     expect(edge().data?.cardinality).toBe("manyToOne");
     expect(edge({ cardinality: "oneToOne" }).data?.cardinality).toBe("oneToOne");
-    expect(edge({ inferred: true }).data?.inferred).toBe(true);
-    expect(edge({ inferred: true }).className).toBe("craber-edge-inferred");
   });
 
   it("is keyed by table and key index, joining the rows the key names", () => {

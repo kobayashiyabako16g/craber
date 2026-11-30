@@ -54,7 +54,6 @@ fn reads_column_level_references() {
     assert_eq!(fk.ref_table.name, "users");
     assert_eq!(fk.ref_columns, ["id"]);
     assert_eq!(fk.on_delete, Action::Cascade);
-    assert!(!fk.inferred);
 }
 
 #[test]

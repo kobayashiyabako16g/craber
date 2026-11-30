@@ -3,7 +3,7 @@ source: crates/craber-core/tests/wire_format.rs
 expression: sample()
 ---
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "name": "shop",
   "tables": [
     {
@@ -25,19 +25,9 @@ expression: sample()
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 0.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 0.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 0.0,
-          "y": 0.0
-        }
+      "position": {
+        "x": 0.0,
+        "y": 0.0
       }
     },
     {
@@ -73,24 +63,13 @@ expression: sample()
           ],
           "onDelete": "cascade",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 320.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 320.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 320.0,
-          "y": 180.0
-        }
+      "position": {
+        "x": 320.0,
+        "y": 180.0
       }
     }
   ]

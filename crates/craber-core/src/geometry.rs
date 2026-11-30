@@ -9,7 +9,7 @@
 //! stylesheet is generated from the same numbers (`codegen`), and the layout
 //! and the browser must agree to the pixel.
 
-use crate::ir::{Column, Detail, Table};
+use crate::ir::Table;
 
 /// Declare the node metrics: each one paired with the custom property that
 /// carries it into the browser, the way `theme`'s `palette!` pairs a colour.
@@ -81,39 +81,12 @@ pub mod metrics {
 
 /// On-canvas size of a table node, in the same units as [`crate::Position`].
 ///
-/// The width is the same at every detail level; only the number of rows changes.
+/// Every column is a row: the lines of the diagram attach to columns, so there
+/// is nothing a node could collapse them into.
 #[must_use]
-pub fn node_size(table: &Table, detail: Detail) -> (f32, f32) {
-    let rows = visible_columns(table, detail).len();
-    (metrics::NODE_WIDTH, metrics::node_height(rows))
-}
-
-/// The column rows a node draws at this detail level.
-///
-/// The layout and `web/src/components/TableNode/TableNode.tsx` have to agree
-/// on this, so the rule lives in one place.
-#[must_use]
-pub fn visible_columns(table: &Table, detail: Detail) -> Vec<&Column> {
-    match detail {
-        Detail::TableName => Vec::new(),
-        Detail::KeyOnly => {
-            let keys: std::collections::BTreeSet<&str> = table
-                .pk
-                .iter()
-                .map(String::as_str)
-                .chain(
-                    table
-                        .fks
-                        .iter()
-                        .flat_map(|fk| fk.columns.iter().map(String::as_str)),
-                )
-                .collect();
-            table
-                .columns
-                .iter()
-                .filter(|column| keys.contains(column.name.as_str()))
-                .collect()
-        }
-        Detail::AllFields => table.columns.iter().collect(),
-    }
+pub fn node_size(table: &Table) -> (f32, f32) {
+    (
+        metrics::NODE_WIDTH,
+        metrics::node_height(table.columns.len()),
+    )
 }

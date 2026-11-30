@@ -50,8 +50,6 @@ export type Relation = Edge<{
   sourceColumn: string;
   targetColumn: string;
   cardinality: Cardinality;
-  /** Read from naming rather than from a constraint; drawn dashed. */
-  inferred: boolean;
   /** Set per render while one of its tables is selected or pointed at. */
   lit?: boolean;
 }> & {
@@ -101,9 +99,7 @@ export function bakedNodes(
 ): TableNodeType[] {
   return tables.map((table) => {
     const id = qualifiedName(table);
-    // Every column is drawn, so the coordinates are the ones laid out for a
-    // full-height node.
-    const position = table.positions?.allFields;
+    const position = table.position;
     return {
       id,
       type: "table" as const,
@@ -174,9 +170,6 @@ export function toEdges(tables: Table[], stubLength: number): Relation[] {
         target: targetId,
         sourceHandle: null,
         targetHandle: null,
-        // Relationships CrabER inferred from naming rather than read from a
-        // constraint are drawn dashed, so the two are never confused.
-        className: fk.inferred ? "craber-edge-inferred" : "",
         // The referencing end carries the cardinality: many rows here point at
         // one row there, unless the FK is unique. The referenced end is always
         // the "one" side. Which *marker* draws it depends on the side the edge
@@ -194,7 +187,6 @@ export function toEdges(tables: Table[], stubLength: number): Relation[] {
             referencedColumn(fk.refColumns, byId.get(targetId)),
           ),
           cardinality: fk.cardinality,
-          inferred: fk.inferred,
         },
         // A bezier, held straight out of each node for the length of the
         // notation first: see `relationPath`, which is what `relation` draws.
@@ -291,7 +283,6 @@ export type Relationship = {
   to: string;
   /** `n:1` or `1:1`, written from this table's side. */
   cardinality: string;
-  inferred: boolean;
 };
 
 /**
@@ -319,7 +310,6 @@ export function relationshipsOf(
       from: end(edge.source, edge.data?.sourceColumn),
       to: end(edge.target, edge.data?.targetColumn),
       cardinality: cardinalityLabel(edge.data?.cardinality ?? "manyToOne", "from"),
-      inferred: edge.data?.inferred ?? false,
     }));
   // A self-reference is listed once, as the key this table declares.
   const incoming = relations
@@ -332,7 +322,6 @@ export function relationshipsOf(
       to: end(edge.target, edge.data?.targetColumn),
       // Read from this table's side, so the "one" end is this one.
       cardinality: cardinalityLabel(edge.data?.cardinality ?? "manyToOne", "to"),
-      inferred: edge.data?.inferred ?? false,
     }));
   return [...outgoing, ...incoming];
 }

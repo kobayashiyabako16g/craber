@@ -108,9 +108,6 @@ fn write_fk(out: &mut String, fk: &ForeignKey) {
     if fk.optional {
         out.push_str(", optional");
     }
-    if fk.inferred {
-        out.push_str(", inferred from naming");
-    }
     if let Some(name) = &fk.name {
         let _ = write!(out, " `{name}`");
     }

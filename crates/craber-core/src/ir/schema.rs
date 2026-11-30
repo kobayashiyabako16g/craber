@@ -6,14 +6,14 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::ir::Positions;
+use crate::ir::Position;
 
 /// Bumped whenever `schema.json` changes shape incompatibly.
 ///
 /// The same file is read by the static site, the single-file HTML and the WASM
 /// demo, which are versioned independently of the binary that wrote it — so the
 /// reader needs a way to reject a file it does not understand.
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 3;
 
 /// The name a site serves the schema under, and the web app fetches.
 pub const SCHEMA_FILE: &str = "schema.json";
@@ -98,7 +98,7 @@ pub struct Table {
     pub fks: Vec<ForeignKey>,
     /// Assigned by `craber-layout`; absent until layout has run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub positions: Option<Positions>,
+    pub position: Option<Position>,
 }
 
 impl Table {
@@ -111,7 +111,7 @@ impl Table {
             indexes: Vec::new(),
             pk: Vec::new(),
             fks: Vec::new(),
-            positions: None,
+            position: None,
         }
     }
 
@@ -251,12 +251,6 @@ pub struct ForeignKey {
     pub on_delete: Action,
     #[serde(default)]
     pub on_update: Action,
-    /// True when this relation came from a naming convention (`user_id` →
-    /// `users.id`) rather than a declared constraint. Drawn as a dashed edge:
-    /// production databases very often lack the constraint but still have the
-    /// relationship, and the user needs to know which is which.
-    #[serde(default)]
-    pub inferred: bool,
     #[serde(default)]
     pub cardinality: Cardinality,
     /// True when the foreign key's own columns are nullable, so a row need not
@@ -289,7 +283,6 @@ impl ForeignKey {
             ref_columns,
             on_delete: Action::default(),
             on_update: Action::default(),
-            inferred: false,
             cardinality: Cardinality::default(),
             optional: false,
         }
