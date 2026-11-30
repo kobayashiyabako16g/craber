@@ -23,7 +23,6 @@
 mod dir;
 mod html;
 mod llms;
-mod markdown;
 
 use std::borrow::Cow;
 use std::path::PathBuf;
@@ -168,7 +167,7 @@ pub fn files(
     // text too, and the `llms.txt` agents look for first to find it by.
     files.push(SiteFile {
         path: MARKDOWN_FILE.to_owned(),
-        contents: Cow::Owned(markdown::encode(schema).into_bytes()),
+        contents: Cow::Owned(craber_export::markdown(schema).into_bytes()),
     });
     files.push(SiteFile {
         path: LLMS_FILE.to_owned(),

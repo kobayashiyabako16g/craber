@@ -4,8 +4,8 @@
 //! from it by a test, the same way `web/src/types` is written from the IR by
 //! ts-rs, so the stylesheet never states a colour of its own.
 //!
-//! Node sizes are next door in [`geometry`](crate::geometry); the code that
-//! writes the stylesheet is in `codegen`, next door.
+//! Node sizes are in [`craber_core::metrics`]; the code that writes the
+//! stylesheet is in `codegen`, next door.
 
 /// Declare a palette: each field paired with the custom property that carries
 /// it into the browser.

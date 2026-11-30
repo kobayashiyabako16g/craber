@@ -1,6 +1,6 @@
 [package]
 name         = "craber-export"
-description  = "Diagram output formats for CrabER: JSON, Mermaid, DBML"
+description  = "Output formats for CrabER: schema.json, Markdown and flows.json"
 version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true
@@ -13,7 +13,7 @@ categories.workspace   = true
 readme.workspace       = true
 
 # `clap` is off by default so that a consumer which only wants to encode a
-# schema — the M7 WASM demo, or anything embedding CrabER as a library — does
+# schema — anything embedding CrabER as a library — does
 # not link an argument parser. Only the binary turns it on, which is what keeps
 # `Format` usable as a plain domain type while still spelling its own
 # `--format` values in `--help`.

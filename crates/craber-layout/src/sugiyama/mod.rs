@@ -41,9 +41,7 @@ mod pack;
 
 use std::collections::BTreeSet;
 
-use craber_core::{Detail, Position, Positions, Schema};
-
-use crate::Layout;
+use craber_core::{Position, Schema};
 
 /// Directed arcs, deduplicated, pointing from a referenced table to the table
 /// that references it. Self-references carry no layering information.
@@ -78,25 +76,22 @@ impl Default for SugiyamaLayout {
     }
 }
 
-impl Layout for SugiyamaLayout {
-    fn apply(&self, schema: &mut Schema) {
-        if schema.tables.is_empty() {
+impl SugiyamaLayout {
+    /// Assign a [`Position`] to every table of `schema`.
+    pub fn apply(&self, schema: &mut Schema) {
+        if schema.tables().is_empty() {
             return;
         }
 
         let arcs = graph::arcs(schema);
-        let boxes: Vec<Placement> = graph::components(schema.tables.len(), &arcs)
+        let boxes: Vec<Placement> = graph::components(schema.tables().len(), &arcs)
             .iter()
             .map(|members| self.component(schema, members, &arcs))
             .collect();
 
-        for (placement, (left, tops)) in pack::pack(&boxes, self.component_gap) {
-            for &(table, x, ys) in &placement.tables {
-                let mut positions = Positions::uniform(Position::new(0.0, 0.0));
-                for (level, detail) in Detail::ALL.iter().enumerate() {
-                    positions.set(*detail, Position::new(left + x, tops[level] + ys[level]));
-                }
-                schema.tables[table].positions = Some(positions);
+        for (placement, (left, top)) in pack::pack(&boxes, self.component_gap) {
+            for &(table, x, y) in &placement.tables {
+                schema.place(table, Position::new(left + x, top + y));
             }
         }
     }
@@ -110,20 +105,12 @@ impl SugiyamaLayout {
     }
 }
 
-/// The number of detail levels, and the length of every per-level array here.
-const LEVELS: usize = Detail::ALL.len();
-
 /// One laid-out component: table positions relative to its own top-left corner.
-///
-/// A node is shorter at `Table Name` than at `All Fields`, so each table has a
-/// `y` per detail level — but only one `x`. Keeping the horizontal result
-/// identical across levels is deliberate: switching the level in the frontend
-/// then compresses the diagram vertically instead of rearranging it, and the
-/// reader does not lose the table they were looking at.
 struct Placement {
-    tables: Vec<(usize, f32, [f32; LEVELS])>,
+    /// `(global table index, x, y)`.
+    tables: Vec<(usize, f32, f32)>,
     width: f32,
-    heights: [f32; LEVELS],
+    height: f32,
 }
 
 /// The layered graph for a single component, in local node ids. Real tables

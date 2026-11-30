@@ -4,10 +4,11 @@
 //! `ir` defines what a schema *is*, and this fills in the parts of it that only
 //! become knowable once a whole table has been read.
 //!
-//! Both producers end with [`normalize`] — `craber_parser::parse` and
-//! `craber_introspect`'s `Catalog::finish` — which is what makes a file and a
-//! live connection describe the same schema. Anything one producer would
-//! otherwise tidy up on its own belongs here instead.
+//! It runs in exactly one place, [`SchemaDraft::finish`](crate::SchemaDraft::finish),
+//! which both producers have to go through to have a [`Schema`] at all — and
+//! that is what makes a file and a live connection describe the same schema.
+//! Anything one producer would otherwise tidy up on its own belongs here
+//! instead.
 
 use std::collections::HashSet;
 
@@ -17,13 +18,45 @@ use crate::ir::{Cardinality, Schema};
 
 /// Finish a parsed or introspected schema. The diagnostics name what had to be
 /// dropped.
-#[must_use = "the diagnostics name what was dropped"]
-pub fn normalize(schema: &mut Schema) -> Vec<Diagnostic> {
+pub(crate) fn normalize(schema: &mut Schema) -> Vec<Diagnostic> {
     let mut diagnostics = drop_duplicate_tables(schema);
     diagnostics.extend(fill_referenced_keys(schema));
     drop_blank_comments(schema);
     annotate_relationships(schema);
+    link(schema);
     diagnostics
+}
+
+/// Write the derived names the wire format refers to tables by: every
+/// [`Table::id`](crate::Table::id), and what each foreign key's target
+/// resolved to.
+///
+/// Which table a name means depends on which tables there are — a bare `users`
+/// is ambiguous beside `audit.users` and plain once that one is filtered out —
+/// so this runs again whenever the set of tables changes. Only this crate can
+/// change it, and [`Filter::apply`](crate::Filter::apply) is the one place
+/// that does.
+pub(crate) fn link(schema: &mut Schema) {
+    for table in &mut schema.tables {
+        table.id = table.qualified_name();
+    }
+    let index = SchemaIndex::build(schema);
+    let targets: Vec<Vec<Option<String>>> = schema
+        .tables
+        .iter()
+        .map(|table| {
+            table
+                .fks
+                .iter()
+                .map(|fk| index.table_id(schema, &fk.ref_table))
+                .collect()
+        })
+        .collect();
+    for (table, targets) in schema.tables.iter_mut().zip(targets) {
+        for (fk, target) in table.fks.iter_mut().zip(targets) {
+            fk.ref_table_id = target;
+        }
+    }
 }
 
 /// One table per name: the first definition is kept, as `CREATE TABLE IF NOT

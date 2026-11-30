@@ -8,7 +8,7 @@
 //! translator would resolve those against a schema that is still half-empty.
 
 use craber_core::{
-    Action, Column, Diagnostic, EnumType, ForeignKey, Outcome, Schema, SchemaIndex, Table,
+    Action, Column, Diagnostic, EnumType, ForeignKey, Outcome, SchemaDraft, SchemaIndex, Table,
     TableIndex,
 };
 use sqlparser::ast::{
@@ -21,7 +21,7 @@ use crate::names::{name_parts, object_ref, parts_ref};
 use craber_core::Dialect;
 
 /// First pass: statements that bring a table or a type into existence.
-pub(crate) fn define(statement: &Statement, dialect: Dialect, outcome: &mut Outcome<Schema>) {
+pub(crate) fn define(statement: &Statement, dialect: Dialect, outcome: &mut Outcome<SchemaDraft>) {
     match statement {
         Statement::CreateTable(create) => {
             let table = create_table(create, outcome);
@@ -49,7 +49,11 @@ pub(crate) fn define(statement: &Statement, dialect: Dialect, outcome: &mut Outc
 /// `index` is built once between the passes: this pass never adds a table, and
 /// finding the one to amend through it means an `ALTER TABLE` and a
 /// `REFERENCES` can never disagree about which table a name means.
-pub(crate) fn amend(statement: &Statement, index: &SchemaIndex, outcome: &mut Outcome<Schema>) {
+pub(crate) fn amend(
+    statement: &Statement,
+    index: &SchemaIndex,
+    outcome: &mut Outcome<SchemaDraft>,
+) {
     match statement {
         Statement::AlterTable(alter) => {
             alter_table(&alter.name, &alter.operations, index, outcome);
@@ -68,7 +72,7 @@ pub(crate) fn amend(statement: &Statement, index: &SchemaIndex, outcome: &mut Ou
     }
 }
 
-fn create_table(create: &CreateTable, outcome: &mut Outcome<Schema>) -> Table {
+fn create_table(create: &CreateTable, outcome: &mut Outcome<SchemaDraft>) -> Table {
     let name = object_ref(&create.name);
     let mut table = Table::new(name.name);
     table.schema = name.schema;
@@ -96,7 +100,7 @@ fn alter_table(
     name: &ObjectName,
     operations: &[AlterTableOperation],
     index: &SchemaIndex,
-    outcome: &mut Outcome<Schema>,
+    outcome: &mut Outcome<SchemaDraft>,
 ) {
     let Some(id) = index.resolve(&object_ref(name)) else {
         // A dump can legitimately alter something CrabER never turned into a
@@ -148,7 +152,7 @@ fn alter_table(
     }
 }
 
-fn create_index(create: &CreateIndex, index: &SchemaIndex, outcome: &mut Outcome<Schema>) {
+fn create_index(create: &CreateIndex, index: &SchemaIndex, outcome: &mut Outcome<SchemaDraft>) {
     let Some(id) = index.resolve(&object_ref(&create.table_name)) else {
         return;
     };
@@ -175,7 +179,7 @@ fn comment(
     object_name: &ObjectName,
     text: &str,
     index: &SchemaIndex,
-    outcome: &mut Outcome<Schema>,
+    outcome: &mut Outcome<SchemaDraft>,
 ) {
     let parts = name_parts(object_name);
     match object_type {

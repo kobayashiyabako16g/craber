@@ -34,7 +34,7 @@ CrabER: SQL DDL (PostgreSQL, MySQL, SQLite, BigQuery) or a live DB (PostgreSQL, 
 - Layout runs in Rust (`craber-layout`); the web app reads positions from `schema.json` and never lays out tables.
 - A new `--format` is added in `craber-export` only.
 - CLI options resolve flag > env > `craber.toml` > default (`crates/craber/src/options/`).
-- Not-yet-implemented commands/formats name their milestone in `crates/craber/src/milestone.rs`.
+- `cli.rs` declares only what is built; a command or format arrives with the code that runs it.
 - `craber-introspect` is sync over a current-thread tokio runtime.
 - A new dialect is one `Spelling` in `crates/craber-core/src/dialect.rs` plus an arm in `crates/craber-parser/src/dialect.rs`; a DDL-only one (BigQuery) gets empty `schemes` and is refused for `--dsn` in `crates/craber/src/options/dialect.rs`.
 
@@ -42,9 +42,10 @@ CrabER: SQL DDL (PostgreSQL, MySQL, SQLite, BigQuery) or a live DB (PostgreSQL, 
 - `schema.json` is a public format: renaming/retyping a field in `crates/craber-core/src/ir/` needs a `SCHEMA_VERSION` bump and a note in the PR (`crates/craber-core/tests/wire_format.rs` snapshots it).
 - Never hand-edit `web/src/types` or `web/src/generated`; edit Rust, run `just bindings`, commit the output. `web/src/types/index.ts` is the one hand-written file.
 - The diagram is drawn only by `web/`; there is no image export.
-- Cross-language rule must agree: `resolveRef` (`web/src/lib/schema.ts`) ↔ `SchemaIndex::resolve` (`crates/craber-core/src/index.rs`).
-- New resolution cases go in `crates/craber-core/tests/cases/resolve.json`, not one side's tests.
-- Unsupported SQL is skipped one statement at a time (`crates/craber-parser/src/statements.rs`), never the whole file; only error-severity diagnostics abort.
+- Names are resolved once, in Rust (`SchemaIndex::resolve`, `crates/craber-core/src/index.rs`); finishing a draft writes the result into the files as `Table.id`, `ForeignKey.refTableId` and a workflow's `tableId`. The web app follows those ids and never resolves a name.
+- Producers build a `SchemaDraft`; `SchemaDraft::finish` is the only way to a `Schema` with tables, and a `Schema`'s tables change only inside `craber-core`.
+- New resolution cases go in `crates/craber-core/tests/cases/resolve.json`.
+- Unsupported SQL is skipped one statement at a time (`crates/craber-parser/src/statements.rs`), never the whole file; only a source nothing could be read from aborts, as the `Err` of `craber_parser::parse*`.
 - A skipped statement warns only if it could draw something; keep `statements::may_draw` in step with `translate::define`/`amend`.
 - Real-dump fixtures (`fixtures/dump.*.sql`) are asserted warning-free or with pinned warnings in `crates/craber/tests/dialects.rs`; never silence one by editing the fixture.
 - Never put a DSN in an error or log message.

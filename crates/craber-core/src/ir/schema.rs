@@ -6,19 +6,27 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::ir::Positions;
+use crate::ir::Position;
 
 /// Bumped whenever `schema.json` changes shape incompatibly.
 ///
-/// The same file is read by the static site, the single-file HTML and the WASM
-/// demo, which are versioned independently of the binary that wrote it — so the
+/// The same file is read by sites published earlier, which are versioned
+/// independently of the binary that wrote it — so the
 /// reader needs a way to reject a file it does not understand.
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 3;
 
 /// The name a site serves the schema under, and the web app fetches.
 pub const SCHEMA_FILE: &str = "schema.json";
 
 /// A whole database, normalized. The root of `schema.json`.
+///
+/// `tables` and `enums` are read through [`tables`](Self::tables) and
+/// [`enums`](Self::enums) and cannot be changed from outside this crate. A
+/// schema with tables in it comes from [`SchemaDraft::finish`](crate::SchemaDraft::finish)
+/// and nowhere else, so every one a caller can hold has been through the pass
+/// that fills in the relationship ends and resolves the references — and stays
+/// that way, because the only things that can still change the set of tables
+/// ([`Filter`](crate::Filter)) redo the part that depends on it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -26,13 +34,13 @@ pub struct Schema {
     pub schema_version: u32,
     /// Display name for the diagram — the database name, or the input filename.
     pub name: String,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub tables: Vec<Table>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub enums: Vec<EnumType>,
+    pub(crate) tables: Vec<Table>,
+    pub(crate) enums: Vec<EnumType>,
 }
 
 impl Schema {
+    /// A schema with nothing in it. One with tables is a
+    /// [`SchemaDraft`](crate::SchemaDraft), finished.
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             schema_version: SCHEMA_VERSION,
@@ -42,8 +50,8 @@ impl Schema {
         }
     }
 
-    /// The table whose id — its [`qualified_name`](Table::qualified_name),
-    /// as the web app keys nodes by — is `name`, or failing that the one table
+    /// The table whose [`qualified_name`](Table::qualified_name) is `name`, or
+    /// failing that the one table
     /// whose bare name it is.
     ///
     /// A convenience for looking a table up by what a reader would type. It
@@ -64,9 +72,23 @@ impl Schema {
         self.tables.get(id.index())
     }
 
-    /// [`get`](Self::get), to change it.
-    pub fn get_mut(&mut self, id: crate::TableId) -> Option<&mut Table> {
-        self.tables.get_mut(id.index())
+    pub fn tables(&self) -> &[Table] {
+        &self.tables
+    }
+
+    pub fn enums(&self) -> &[EnumType] {
+        &self.enums
+    }
+
+    /// Put the table at `index` of [`tables`](Self::tables) on the canvas.
+    ///
+    /// The one thing about a finished schema a layout is for changing.
+    ///
+    /// # Panics
+    ///
+    /// If there is no such table.
+    pub fn place(&mut self, index: usize, position: Position) {
+        self.tables[index].position = Some(position);
     }
 }
 
@@ -81,37 +103,42 @@ impl Default for Schema {
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct Table {
+    /// What the rest of the file, and `flows.json`, call this table: its
+    /// [`qualified_name`](Self::qualified_name). The web app keys its nodes by
+    /// it and never works it out for itself.
+    ///
+    /// Derived, so it is written when a draft is finished, and again by
+    /// [`Filter`](crate::Filter), rather than by whoever builds the table.
+    pub id: String,
     /// The namespace (`public`, `dbo`, …). Absent for dialects without one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub schema: Option<String>,
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub comment: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub columns: Vec<Column>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub indexes: Vec<TableIndex>,
     /// Primary key column names, in key order.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pk: Vec<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fks: Vec<ForeignKey>,
     /// Assigned by `craber-layout`; absent until layout has run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub positions: Option<Positions>,
+    pub position: Option<Position>,
 }
 
 impl Table {
     pub fn new(name: impl Into<String>) -> Self {
+        let name = name.into();
         Self {
+            id: name.clone(),
             schema: None,
-            name: name.into(),
+            name,
             comment: None,
             columns: Vec::new(),
             indexes: Vec::new(),
             pk: Vec::new(),
             fks: Vec::new(),
-            positions: None,
+            position: None,
         }
     }
 
@@ -218,8 +245,7 @@ impl TableRef {
         qualified_name(self.schema.as_deref(), &self.name)
     }
 
-    /// The same reference with an empty schema read as no schema, the way the
-    /// web app's `qualifiedName` reads it.
+    /// The same reference with an empty schema read as no schema.
     #[must_use]
     pub fn normalized(&self) -> Self {
         Self {
@@ -245,18 +271,22 @@ pub struct ForeignKey {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     pub columns: Vec<String>,
+    /// The table as the source named it, which may be unqualified, ambiguous
+    /// or not in the schema at all.
     pub ref_table: TableRef,
+    /// The [`Table::id`] that name means in this schema, or absent when it
+    /// means none or more than one — in which case no line is drawn.
+    ///
+    /// Written when a draft is finished, by the one rule there is for it
+    /// ([`SchemaIndex::resolve`](crate::SchemaIndex::resolve)), so that a
+    /// reader of the file follows an id instead of resolving names again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ref_table_id: Option<String>,
     pub ref_columns: Vec<String>,
     #[serde(default)]
     pub on_delete: Action,
     #[serde(default)]
     pub on_update: Action,
-    /// True when this relation came from a naming convention (`user_id` →
-    /// `users.id`) rather than a declared constraint. Drawn as a dashed edge:
-    /// production databases very often lack the constraint but still have the
-    /// relationship, and the user needs to know which is which.
-    #[serde(default)]
-    pub inferred: bool,
     #[serde(default)]
     pub cardinality: Cardinality,
     /// True when the foreign key's own columns are nullable, so a row need not
@@ -276,7 +306,7 @@ impl ForeignKey {
     ///
     /// [`cardinality`](Self::cardinality) and [`optional`](Self::optional) are
     /// filled in by
-    /// [`normalize`](crate::normalize()),
+    /// [`SchemaDraft::finish`](crate::SchemaDraft::finish),
     /// which needs the whole table — the FK's own columns decide both, and
     /// neither is knowable from the constraint alone. Every producer builds
     /// keys through here and lets that pass finish them, which is what stops
@@ -286,10 +316,10 @@ impl ForeignKey {
             name: None,
             columns,
             ref_table,
+            ref_table_id: None,
             ref_columns,
             on_delete: Action::default(),
             on_update: Action::default(),
-            inferred: false,
             cardinality: Cardinality::default(),
             optional: false,
         }
@@ -371,4 +401,11 @@ pub struct EnumType {
     pub schema: Option<String>,
     pub name: String,
     pub values: Vec<String>,
+}
+
+impl EnumType {
+    /// `schema.name` when namespaced, otherwise just `name`.
+    pub fn qualified_name(&self) -> String {
+        qualified_name(self.schema.as_deref(), &self.name)
+    }
 }

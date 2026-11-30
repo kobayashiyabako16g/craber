@@ -70,6 +70,7 @@ impl Scope {
         };
         Some(ColumnRef {
             table,
+            table_id: None,
             column: column.clone(),
         })
     }

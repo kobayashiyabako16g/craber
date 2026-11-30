@@ -1,28 +1,28 @@
 //! How big a node is: the numbers, and the two rules that use them.
 //!
-//! Separate from [`theme`](crate::theme) because size and colour are different
-//! questions with different audiences. A wrong colour is a diagram that looks
-//! off; a wrong size is a diagram whose tables overlap, because the layout
-//! reserved a box the browser then drew something bigger into.
+//! Here, and not with the colours in `craber-tokens`, because size and colour
+//! are different questions with different audiences. A wrong colour is a
+//! diagram that looks off; a wrong size is a diagram whose tables overlap,
+//! because the layout reserved a box the browser then drew something bigger
+//! into.
 //!
 //! This lives in `craber-core` rather than in `craber-layout` because the
-//! stylesheet is generated from the same numbers (`codegen`), and the layout
+//! stylesheet is generated from the same numbers (by `craber-tokens`), and the layout
 //! and the browser must agree to the pixel.
 
-use crate::ir::{Column, Detail, Table};
+use crate::ir::Table;
 
 /// Declare the node metrics: each one paired with the custom property that
-/// carries it into the browser, the way `theme`'s `palette!` pairs a colour.
+/// carries it into the browser, the way `craber-tokens` pairs a colour.
 ///
 /// The pairing used to be a doc comment on each constant plus a hand-written
-/// list in `codegen`, two places that had to be kept in step by hand.
+/// list in the generator, two places that had to be kept in step by hand.
 macro_rules! metrics {
     ($( $(#[$meta:meta])* $name:ident = $value:literal => $token:literal ),* $(,)?) => {
         $( $(#[$meta])* pub const $name: f32 = $value; )*
 
-        /// Every metric the stylesheet carries, with its custom property.
-        #[cfg_attr(not(test), allow(dead_code, reason = "read by codegen, which is test-only"))]
-        pub(crate) const TOKENS: &[(&str, f32)] = &[ $( ($token, $name), )* ];
+        /// Every metric here the stylesheet carries, with its custom property.
+        pub const TOKENS: &[(&str, f32)] = &[ $( ($token, $name), )* ];
     };
 }
 
@@ -39,10 +39,6 @@ pub mod metrics {
         HEADER_CONTENT = 40.0 => "--craber-node-header",
         /// One column row's height.
         ROW_CONTENT = 22.0 => "--craber-node-row",
-        /// Web-only; here so the stylesheet has one source.
-        SIDEBAR_WIDTH = 230.0 => "--craber-sidebar-width",
-        /// The node corner.
-        RADIUS = 8.0 => "--craber-radius",
     }
 
     /// `.craber-node`'s own border, top and bottom.
@@ -81,39 +77,12 @@ pub mod metrics {
 
 /// On-canvas size of a table node, in the same units as [`crate::Position`].
 ///
-/// The width is the same at every detail level; only the number of rows changes.
+/// Every column is a row: the lines of the diagram attach to columns, so there
+/// is nothing a node could collapse them into.
 #[must_use]
-pub fn node_size(table: &Table, detail: Detail) -> (f32, f32) {
-    let rows = visible_columns(table, detail).len();
-    (metrics::NODE_WIDTH, metrics::node_height(rows))
-}
-
-/// The column rows a node draws at this detail level.
-///
-/// The layout and `web/src/components/TableNode/TableNode.tsx` have to agree
-/// on this, so the rule lives in one place.
-#[must_use]
-pub fn visible_columns(table: &Table, detail: Detail) -> Vec<&Column> {
-    match detail {
-        Detail::TableName => Vec::new(),
-        Detail::KeyOnly => {
-            let keys: std::collections::BTreeSet<&str> = table
-                .pk
-                .iter()
-                .map(String::as_str)
-                .chain(
-                    table
-                        .fks
-                        .iter()
-                        .flat_map(|fk| fk.columns.iter().map(String::as_str)),
-                )
-                .collect();
-            table
-                .columns
-                .iter()
-                .filter(|column| keys.contains(column.name.as_str()))
-                .collect()
-        }
-        Detail::AllFields => table.columns.iter().collect(),
-    }
+pub fn node_size(table: &Table) -> (f32, f32) {
+    (
+        metrics::NODE_WIDTH,
+        metrics::node_height(table.columns.len()),
+    )
 }

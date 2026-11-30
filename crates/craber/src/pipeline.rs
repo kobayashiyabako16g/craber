@@ -8,11 +8,11 @@
 //! [`crate::options`]. By the time a command gets here the invocation has been
 //! checked; what is left is the reading itself.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use craber_core::{Diagnostic, Filter, Flows, Outcome, Schema, SchemaIndex, Workflow};
-use craber_layout::{Layout, SugiyamaLayout};
+use craber_layout::SugiyamaLayout;
 
 use crate::options::{Input, Source};
 use crate::{sql_files, workflows};
@@ -30,19 +30,54 @@ pub(crate) struct Loaded {
 /// Diagnostics are returned rather than printed so that `serve` can eventually
 /// surface them in the UI instead of only on the terminal.
 pub(crate) fn load(input: &Input) -> Result<Loaded> {
-    let (mut schema, mut diagnostics) = match &input.source {
-        Source::File(path) => from_file(path, input)?.into_parts(),
-        Source::Dsn(dsn) => from_dsn(dsn, input)?.into_parts(),
-    };
+    let (mut schema, mut diagnostics) = read_schema(input)?.into_parts();
 
     let filter = Filter::new(&input.include, &input.exclude, input.depth)?;
     filter.apply(&mut schema);
 
     SugiyamaLayout::default().apply(&mut schema);
 
-    let (files, found) = workflows::files(&input.flows)?.into_parts();
+    let (flows, found) = read_workflows(input, &schema)?.into_parts();
     diagnostics.extend(found);
-    let diagram = SchemaIndex::build(&schema);
+
+    Ok(Loaded {
+        schema,
+        flows,
+        diagnostics,
+    })
+}
+
+/// Every file [`load`] reads for `input`, without reading any of them.
+///
+/// This is what `--watch` polls. It is the same listing `load` reads from —
+/// [`schema_files`] and [`workflows::files`] — rather than a second account of
+/// it, so a kind of input `load` learns to read is watched without being
+/// taught twice. Directories are listed afresh on every call, which is what
+/// lets a file that was added, or taken out, count as a change.
+pub(crate) fn input_files(input: &Input) -> Result<Vec<PathBuf>> {
+    let mut files = match &input.source {
+        Source::File(path) => schema_files(path)?,
+        Source::Dsn(_) => Vec::new(),
+    };
+    let flows = workflows::files(&input.flows)?.value;
+    files.extend(flows.into_iter().map(|file| file.path));
+    Ok(files)
+}
+
+/// The schema as its source gives it: every table, nowhere yet.
+fn read_schema(input: &Input) -> Result<Outcome<Schema>> {
+    match &input.source {
+        Source::File(path) if path.is_dir() => from_directory(path, input),
+        Source::File(path) => from_file(path, input),
+        Source::Dsn(dsn) => from_dsn(dsn, input),
+    }
+}
+
+/// The workflows `--flow` names, each read against the tables that are left
+/// on the diagram.
+fn read_workflows(input: &Input, schema: &Schema) -> Result<Outcome<Flows>> {
+    let (files, mut diagnostics) = workflows::files(&input.flows)?.into_parts();
+    let diagram = SchemaIndex::build(schema);
     let mut read: Vec<Workflow> = Vec::with_capacity(files.len());
     for file in &files {
         if read.iter().any(|w| w.name == file.name) {
@@ -51,22 +86,29 @@ pub(crate) fn load(input: &Input) -> Result<Loaded> {
                 file.name
             )));
         }
-        let (workflow, found) = workflows::read(file, input.dialect, &diagram)?.into_parts();
+        let (workflow, found) =
+            workflows::read(file, input.dialect, schema, &diagram)?.into_parts();
         diagnostics.extend(found);
         read.push(workflow);
     }
-
-    Ok(Loaded {
-        schema,
-        flows: Flows::new(read),
+    Ok(Outcome {
+        value: Flows::new(read),
         diagnostics,
     })
 }
 
-fn from_file(path: &Path, input: &Input) -> Result<Outcome<Schema>> {
-    if path.is_dir() {
-        return from_directory(path, input);
+/// The files a `--file` path stands for: the file itself, or — for a
+/// directory — the `.sql` files beneath it that make up a schema (see
+/// [`sql_files::schema_under`]).
+fn schema_files(path: &Path) -> Result<Vec<PathBuf>> {
+    if !path.is_dir() {
+        return Ok(vec![path.to_path_buf()]);
     }
+    sql_files::schema_under(path)
+        .with_context(|| format!("reading schema directory {}", path.display()))
+}
+
+fn from_file(path: &Path, input: &Input) -> Result<Outcome<Schema>> {
     let sql = std::fs::read_to_string(path)
         .with_context(|| format!("reading schema file {}", path.display()))?;
 
@@ -74,10 +116,8 @@ fn from_file(path: &Path, input: &Input) -> Result<Outcome<Schema>> {
         .file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or("schema");
-    let outcome = craber_parser::parse(&sql, input.dialect, name);
-
-    refuse_on_errors(&outcome, &format!("could not read {}", path.display()))?;
-    Ok(outcome)
+    craber_parser::parse(&sql, input.dialect, name)
+        .with_context(|| format!("could not read {}", path.display()))
 }
 
 /// Every `.sql` file beneath `dir`, read as one script in order of their paths
@@ -86,8 +126,7 @@ fn from_file(path: &Path, input: &Input) -> Result<Outcome<Schema>> {
 /// after the directory, and each file after its path from it, which is what a
 /// warning about one of them says.
 fn from_directory(dir: &Path, input: &Input) -> Result<Outcome<Schema>> {
-    let files = sql_files::schema_under(dir)
-        .with_context(|| format!("reading schema directory {}", dir.display()))?;
+    let files = schema_files(dir)?;
     if files.is_empty() {
         bail!(
             "no .sql files under schema directory {} other than down migrations",
@@ -102,10 +141,8 @@ fn from_directory(dir: &Path, input: &Input) -> Result<Outcome<Schema>> {
     }
 
     let name = dir.file_name().and_then(|s| s.to_str()).unwrap_or("schema");
-    let outcome = craber_parser::parse_files(&sources, input.dialect, name);
-
-    refuse_on_errors(&outcome, &format!("could not read {}", dir.display()))?;
-    Ok(outcome)
+    craber_parser::parse_files(&sources, input.dialect, name)
+        .with_context(|| format!("could not read {}", dir.display()))
 }
 
 /// Connect and read the schema.
@@ -116,22 +153,6 @@ fn from_directory(dir: &Path, input: &Input) -> Result<Outcome<Schema>> {
 /// which file it could not read.
 fn from_dsn(dsn: &str, input: &Input) -> Result<Outcome<Schema>> {
     let dialect = input.dialect;
-    let outcome = craber_introspect::introspect(dsn, dialect)
-        .with_context(|| format!("reading the {dialect} database"))?;
-
-    refuse_on_errors(&outcome, &format!("could not read the {dialect} database"))?;
-    Ok(outcome)
-}
-
-/// Give up when the source produced error-severity diagnostics, listing them
-/// under `what`.
-///
-/// Warnings do not come through here. A schema CrabER could only partly read is
-/// still a diagram worth drawing, and the warnings are reported alongside it —
-/// an error is the case where there is nothing worth showing.
-pub(crate) fn refuse_on_errors<T>(outcome: &Outcome<T>, what: &str) -> Result<()> {
-    if outcome.has_errors() {
-        bail!("{what}:\n  {}", outcome.errors().join("\n  "));
-    }
-    Ok(())
+    craber_introspect::introspect(dsn, dialect)
+        .with_context(|| format!("reading the {dialect} database"))
 }

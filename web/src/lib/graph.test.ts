@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ForeignKey, Table } from "@/types";
+import type { ForeignKey } from "@/types";
 import {
   anchorColumns,
   cardinalityLabel,
@@ -11,20 +11,21 @@ import {
   relationshipsOf,
   toEdges,
 } from "./graph";
+import { columns, table } from "./fixtures";
 import { tableIndex } from "./schema";
 
 /**
- * A declared key, with the two facts that decide how it is drawn left at the
- * defaults `craber-core` gives them.
+ * A declared key that `craber-core` resolved to `users`, with the two facts that
+ * decide how it is drawn left at the defaults it gives them.
  */
 function fk(over: Partial<ForeignKey> = {}): ForeignKey {
   return {
     columns: ["user_id"],
     refTable: { name: "users" },
+    refTableId: "users",
     refColumns: ["id"],
     onDelete: "noAction",
     onUpdate: "noAction",
-    inferred: false,
     cardinality: "manyToOne",
     optional: false,
     ...over,
@@ -76,19 +77,17 @@ describe("toEdges", () => {
   /** `orders.user_id` → `users.id`, with the key's own facts overridable. */
   function edge(over: Partial<ForeignKey> = {}) {
     const tables = [
-      { name: "users", columns: [{ name: "id" }], pk: ["id"] },
-      { name: "orders", columns: [{ name: "id" }, { name: "user_id" }], fks: [fk(over)] },
-    ] as unknown as Table[];
+      table("users", { columns: columns("id"), pk: ["id"] }),
+      table("orders", { columns: columns("id", "user_id"), fks: [fk(over)] }),
+    ];
     const [relation] = toEdges(tables, 0);
     if (!relation) throw new Error("orders.user_id did not resolve to users");
     return relation;
   }
 
-  it("carries the key's cardinality and whether it was inferred", () => {
+  it("carries the key's cardinality", () => {
     expect(edge().data?.cardinality).toBe("manyToOne");
     expect(edge({ cardinality: "oneToOne" }).data?.cardinality).toBe("oneToOne");
-    expect(edge({ inferred: true }).data?.inferred).toBe(true);
-    expect(edge({ inferred: true }).className).toBe("craber-edge-inferred");
   });
 
   it("is keyed by table and key index, joining the rows the key names", () => {
@@ -97,22 +96,46 @@ describe("toEdges", () => {
     expect([relation.data?.sourceColumn, relation.data?.targetColumn]).toEqual(["user_id", "id"]);
   });
 
-  it("lands on the referenced primary key when the key names no column", () => {
-    expect(edge({ refColumns: [] }).data?.targetColumn).toBe("id");
+  /**
+   * A composite key is one line, attached at its first pair — but it joins all
+   * of them, and only reading the first used to light, list and match half a
+   * relationship.
+   */
+  it("keeps every pair of a composite key, and anchors on the first", () => {
+    const tables = [
+      table("users", { columns: columns("tenant_id", "id"), pk: ["tenant_id", "id"] }),
+      table("orders", {
+        columns: columns("tenant_id", "user_id"),
+        fks: [fk({ columns: ["tenant_id", "user_id"], refColumns: ["tenant_id", "id"] })],
+      }),
+    ];
+    const edges = toEdges(tables, 0);
+    expect(edges[0]?.data?.joins).toEqual([
+      { source: "tenant_id", target: "tenant_id" },
+      { source: "user_id", target: "id" },
+    ]);
+    expect([edges[0]?.data?.sourceColumn, edges[0]?.data?.targetColumn]).toEqual(["tenant_id", "tenant_id"]);
+
+    const lit = litRelations(edges, ["orders", null]);
+    expect([...(lit.columns.get("orders") ?? [])]).toEqual(["tenant_id", "user_id"]);
+    expect([...(lit.columns.get("users") ?? [])]).toEqual(["tenant_id", "id"]);
+
+    const [listed] = relationshipsOf("orders", edges, tableIndex(tables));
+    expect([listed?.from, listed?.to]).toEqual(["orders.(tenant_id, user_id)", "users.(tenant_id, id)"]);
   });
 
   it("attaches to the node's middle when a column is not one the node draws", () => {
     expect(edge({ columns: ["ghost"] }).data?.sourceColumn).toBe("");
   });
 
-  it("skips a key whose table is not in the schema", () => {
-    const tables = [{ name: "orders", columns: [], fks: [fk({ refTable: { name: "ghost" } })] }];
-    expect(toEdges(tables as unknown as Table[], 0)).toEqual([]);
+  it("skips a key that resolved to no table", () => {
+    const dangling = fk({ refTable: { name: "ghost" }, refTableId: null });
+    expect(toEdges([table("orders", { fks: [dangling] })], 0)).toEqual([]);
   });
 
   it("routes a self-reference orthogonally, and everything else as a curve", () => {
-    const tables = [{ name: "users", columns: [{ name: "id" }, { name: "user_id" }], pk: ["id"], fks: [fk()] }];
-    const [loop] = toEdges(tables as unknown as Table[], 30);
+    const tables = [table("users", { columns: columns("id", "user_id"), pk: ["id"], fks: [fk()] })];
+    const [loop] = toEdges(tables, 30);
     expect(loop?.type).toBe("smoothstep");
     expect(loop?.pathOptions).toEqual({ offset: 30 });
     expect(edge().type).toBe("relation");
@@ -122,11 +145,11 @@ describe("toEdges", () => {
 describe("litRelations", () => {
   /** users ← orders, users ← sessions, and products unrelated to either. */
   const tables = [
-    { name: "users", columns: [{ name: "id" }], pk: ["id"] },
-    { name: "orders", columns: [{ name: "user_id" }], fks: [fk()] },
-    { name: "sessions", columns: [{ name: "user_id" }], fks: [fk()] },
-    { name: "products", columns: [{ name: "id" }], pk: ["id"] },
-  ] as unknown as Table[];
+    table("users", { columns: columns("id"), pk: ["id"] }),
+    table("orders", { columns: columns("user_id"), fks: [fk()] }),
+    table("sessions", { columns: columns("user_id"), fks: [fk()] }),
+    table("products", { columns: columns("id"), pk: ["id"] }),
+  ];
   const edges = toEdges(tables, 0);
 
   it("lights nothing when no table is selected or hovered", () => {
@@ -153,10 +176,10 @@ describe("litRelations", () => {
 describe("relationships, read off the edges", () => {
   /** users ← orders, users ← users (a self-reference), products alone. */
   const tables = [
-    { name: "users", columns: [{ name: "id" }, { name: "user_id" }], pk: ["id"], fks: [fk()] },
-    { name: "orders", columns: [{ name: "user_id" }], fks: [fk()] },
-    { name: "products", columns: [{ name: "id" }], pk: ["id"] },
-  ] as unknown as Table[];
+    table("users", { columns: columns("id", "user_id"), pk: ["id"], fks: [fk()] }),
+    table("orders", { columns: columns("user_id"), fks: [fk()] }),
+    table("products", { columns: columns("id"), pk: ["id"] }),
+  ];
   const edges = toEdges(tables, 0);
 
   it("anchors only the rows a drawn relationship joins", () => {

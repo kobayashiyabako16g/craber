@@ -19,24 +19,22 @@ crates/
   craber-layout     IR → table positions (Sugiyama-style layered layout)
   craber-export     The formats `export --format` names
   craber-site       The static site: the web bundle + one schema.json
+  craber-tokens     Design tokens → web/src/generated (run by `just bindings`; not published)
   craber            The `craber` CLI
 web/              React + React Flow frontend
 fixtures/         Schemas used by the tests
 examples/         Runnable walkthroughs of what CrabER does today
 ```
 
-`craber-wasm` arrives with the milestone that needs it.
 [CONTRIBUTING.md](../CONTRIBUTING.md) has the per-crate responsibilities and the
 two invariants that are easy to break by accident.
 
 ## `schema.json` is the contract
 
-Every output — static site, `serve`, single-file HTML, Mermaid — is
+Every output — static site, `serve`, `export` — is
 rendered from the same `schema.json`, with table coordinates already baked in by
 `craber-layout`. The frontend receives positions and draws them; it never runs a
-layout of its own. Each table carries one position per detail level, because a
-node showing only its name is shorter than one showing every column. The
-diagram itself is drawn in one place only, the browser, so there is no second
+layout of its own. The diagram itself is drawn in one place only, the browser, so there is no second
 renderer to disagree with it.
 
 The TypeScript types in `web/src/types` are generated from the Rust IR by
@@ -71,7 +69,7 @@ dist/
   assets/index-<hash>.js   # compiled into the binary
   assets/index-<hash>.css
   favicon.svg
-  schema.json              # IR + table coordinates, one set per detail level
+  schema.json              # IR + table coordinates
   serve.json               # cache headers for hosts that read it
   .craber-build.json       # what this build wrote, so the next one can
                            # clear the previous bundle and nothing else
@@ -126,12 +124,7 @@ breaks ties within a layer by that order, the two sources stack the same graph
 differently. Same layers, same edges, different rows inside a layer.
 `crates/craber-introspect` documents all of it.
 
-### Not implemented yet
-
-`build --single-file`, `diff`, and the `png` / `mermaid` / `dbml` export
-formats. Those commands tell you which milestone they are scheduled for rather
-than failing obscurely. `--watch` is for files; there is nothing to watch on a
-connection.
+`--watch` is for files; there is nothing to watch on a connection.
 
 ## Install routes in detail
 

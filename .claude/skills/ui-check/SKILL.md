@@ -56,15 +56,14 @@ const s = await fetch("schema.json").then((r) => r.json());
 ({
   nodes: document.querySelectorAll(".react-flow__node").length,
   edges: document.querySelectorAll(".react-flow__edge").length,
-  inferred: document.querySelectorAll(".craber-edge-inferred").length,
   tables: s.tables.length,
-  fks: s.tables.reduce((n, t) => n + (t.fks ?? []).length, 0),
+  fks: s.tables.reduce((n, t) => n + t.fks.length, 0),
 })
 ```
 
 `nodes` must equal `tables`. `edges` is allowed to come out lower than `fks` —
-`toEdges()` in `lib/graph.ts` drops a foreign key whose target it
-cannot resolve — but a gap there
+`toEdges()` in `lib/graph.ts` drops a foreign key with no `refTableId`, one
+whose target `craber-core` could not resolve — but a gap there
 is a finding, not noise.
 
 ## The error screens count too
@@ -88,9 +87,6 @@ and fails in `response.json()` instead. The screen you get is the raw
 
 - **Overlapping nodes are not a CSS bug.** Positions come from `craber-layout`
   and the frontend never re-runs a layout. Fix it in `crates/craber-layout`.
-- **Inferred foreign keys are dashed.** `fk.inferred` maps to
-  `craber-edge-inferred`; a relationship CrabER guessed must never look like one
-  it read from a constraint.
 - **The wordmark is `CrabER`.** See the naming table in `CONTRIBUTING.md`.
 
 ## Do not
@@ -98,7 +94,8 @@ and fails in `response.json()` instead. The screen you get is the raw
 - Leave `web/public/schema.json` dirty. It is a committed file; finish with
   `just sample-reset`.
 - Hand-edit `web/src/types` — it is generated (`just bindings`).
-- Make nodes draggable or compute a layout in the frontend.
+- Compute a layout in the frontend. Tables can be dragged out of the way, and
+  `Tidy up` puts them back — but where they start is always `craber-layout`'s.
 - Add Playwright or any other screenshot dependency to `web/package.json` or
   `flake.nix`. The browser is already there; keeping it out of the project's
   dependencies is the point of this setup.

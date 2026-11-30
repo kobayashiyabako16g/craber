@@ -155,6 +155,13 @@ Export the intermediate JSON — the laid-out schema every view is drawn from:
 $ craber export --file schema.sql --format json -o schema.json
 ```
 
+Or as Markdown — the `schema.md` a published site carries, without building
+one:
+
+```console
+$ craber export --file schema.sql --format markdown -o schema.md
+```
+
 Point `--file` at a directory to read every `.sql` file beneath it as one
 script, in order of their paths — a later file's `ALTER TABLE` amends an earlier
 file's table, so a directory of migrations can be drawn as it is:
@@ -402,13 +409,7 @@ rejected rather than ignored, so a typo says so.
 | `output` | `[build]`, `[export]` | directory for `build`, file for `export` |
 | `base-path` | `[build]` | URL prefix for the published assets |
 | `port` | `[serve]` | port to listen on |
-| `format` | `[export]` | `json` / `flows` / … |
-
-## Not implemented yet
-
-`build --single-file`, `diff`, and the `mermaid` / `dbml` export
-formats. Those commands name the milestone they are scheduled for rather than
-failing obscurely.
+| `format` | `[export]` | `json` / `markdown` / `flows` |
 
 ## Documentation
 

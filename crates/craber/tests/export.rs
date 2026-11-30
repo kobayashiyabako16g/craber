@@ -14,6 +14,23 @@ fn exports_the_fixture_as_json() {
     insta::assert_json_snapshot!(schema);
 }
 
+/// The text a published site carries as `schema.md`, without building a site.
+#[test]
+fn exports_the_schema_as_markdown() {
+    let output = craber(&[
+        "export",
+        "--file",
+        fixture("tiny.sql").to_str().unwrap(),
+        "--format",
+        "markdown",
+    ]);
+    assert!(output.status.success());
+    let markdown = String::from_utf8(output.stdout).expect("utf-8");
+    assert!(markdown.starts_with("# tiny\n"), "{markdown:.80}");
+    assert!(markdown.contains("\n## public.users\n"), "{markdown:.200}");
+    assert!(!markdown.contains("\"position\""), "no coordinates");
+}
+
 #[test]
 fn warnings_go_to_stderr_so_stdout_stays_pipeable() {
     let output = craber(&["export", "--file", fixture("tiny.sql").to_str().unwrap()]);
@@ -79,28 +96,9 @@ fn the_format_flag_ignores_case() {
     assert_success(&output, "craber export --format JSON");
 }
 
-/// A format that is declared but not built yet has to fail loudly. Writing an
-/// empty file, or silently falling back to another format, would be worse than
-/// the error.
-#[test]
-fn unimplemented_formats_say_so_instead_of_writing_nothing() {
-    for format in ["mermaid", "dbml"] {
-        let output = craber(&[
-            "export",
-            "--file",
-            fixture("tiny.sql").to_str().unwrap(),
-            "--format",
-            format,
-        ]);
-        assert!(!output.status.success(), "--format {format} should fail");
-        assert!(String::from_utf8_lossy(&output.stderr).contains("not implemented"));
-        assert!(output.stdout.is_empty(), "nothing should reach stdout");
-    }
-}
-
 /// The fixture is also the notation sample: every relationship end CrabER can
 /// derive from DDL appears in it exactly once. The ends themselves are drawn
-/// from these two facts (`craber_core::normalize`), so this is
+/// from these two facts (`SchemaDraft::finish`), so this is
 /// where a change in how they are derived shows up — in the diagram it would
 /// only look like a different picture.
 #[test]

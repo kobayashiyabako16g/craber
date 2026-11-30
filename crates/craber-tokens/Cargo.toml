@@ -1,0 +1,16 @@
+[package]
+name         = "craber-tokens"
+description  = "CrabER's design tokens, and the generator that writes them into the web app"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+# Never published: nothing depends on it. It exists to be run — `just bindings`
+# — and what it produces is checked into web/src/generated.
+publish = false
+
+[dependencies]
+craber-core = { workspace = true }
+
+[lints]
+workspace = true

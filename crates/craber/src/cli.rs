@@ -1,9 +1,9 @@
 //! The `craber` command surface.
 //!
-//! The full command set is declared here even though most of it is not built
-//! yet, so that the interface users script against is settled before anyone
-//! depends on it. Unimplemented subcommands fail loudly with the milestone they
-//! are scheduled for rather than silently doing nothing.
+//! Only what is built is declared. A flag that parses and then refuses is
+//! still a flag in `--help` that someone will script against, and the refusal
+//! needs a roadmap in the binary to quote; a command arrives here with the
+//! code that runs it.
 
 use std::net::IpAddr;
 use std::path::PathBuf;
@@ -38,9 +38,6 @@ pub(crate) enum Command {
 
     /// Export the laid-out schema, or a text format derived from it.
     Export(ExportArgs),
-
-    /// Report what changed between two schemas.
-    Diff(DiffArgs),
 }
 
 /// One struct per subcommand rather than fields on the variant, so that
@@ -75,12 +72,9 @@ pub(crate) struct BuildArgs {
     pub scope: ScopeArgs,
     #[command(flatten)]
     pub workflows: WorkflowArgs,
-    /// Output directory, or the HTML file when --single-file is set.
+    /// Output directory.
     #[arg(short, long, value_name = "PATH")]
     pub output: Option<PathBuf>,
-    /// Inline every asset into one self-contained HTML file.
-    #[arg(long)]
-    pub single_file: bool,
     /// URL prefix the site is served under, e.g. /myrepo/.
     #[arg(long, value_name = "PATH")]
     pub base_path: Option<String>,
@@ -100,14 +94,6 @@ pub(crate) struct ExportArgs {
     /// Output file. Writes to stdout when omitted.
     #[arg(short, long, value_name = "PATH")]
     pub output: Option<PathBuf>,
-}
-
-#[derive(Debug, Args)]
-pub(crate) struct DiffArgs {
-    #[arg(long, value_name = "PATH")]
-    pub from: PathBuf,
-    #[arg(long, value_name = "PATH")]
-    pub to: PathBuf,
 }
 
 /// Where the schema comes from. At most one of these — when neither is given,

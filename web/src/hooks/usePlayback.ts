@@ -3,7 +3,7 @@ import { useEffect, useMemo } from "react";
 
 import type { Relation, TableNodeType } from "@/lib/graph";
 import { stepLit } from "@/lib/workflow";
-import type { Table, Workflow } from "@/types";
+import type { Workflow } from "@/types";
 
 /**
  * The workflow being played back, the step it is on, and what that step
@@ -18,7 +18,6 @@ export function usePlayback(
   name: string | null,
   step: number,
   relations: Relation[],
-  known: ReadonlyMap<string, Table>,
   hidden: ReadonlySet<string>,
 ) {
   const reactFlow = useReactFlow<TableNodeType>();
@@ -29,8 +28,8 @@ export function usePlayback(
   const current = playing ? Math.min(step, Math.max(playing.steps.length - 1, 0)) : 0;
   const played = useMemo(() => {
     const shown = playing?.steps[current];
-    return shown ? stepLit(shown, relations, known) : null;
-  }, [playing, current, relations, known]);
+    return shown ? stepLit(shown, relations) : null;
+  }, [playing, current, relations]);
 
   // Each step brings what it touches into view, so a workflow that wanders
   // across a large diagram can be followed without panning after it.

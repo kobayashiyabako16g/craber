@@ -1,17 +1,17 @@
 use craber_core::Dialect;
-use craber_core::{Action, Cardinality, Severity};
+use craber_core::{Action, Cardinality};
 use craber_parser::{parse, parse_files};
 
 fn postgres(sql: &str) -> craber_core::Outcome<craber_core::Schema> {
-    parse(sql, Dialect::Postgres, "test")
+    parse(sql, Dialect::Postgres, "test").expect("the script parses")
 }
 
 fn mysql(sql: &str) -> craber_core::Outcome<craber_core::Schema> {
-    parse(sql, Dialect::MySql, "test")
+    parse(sql, Dialect::MySql, "test").expect("the script parses")
 }
 
 fn sqlite(sql: &str) -> craber_core::Outcome<craber_core::Schema> {
-    parse(sql, Dialect::Sqlite, "test")
+    parse(sql, Dialect::Sqlite, "test").expect("the script parses")
 }
 
 #[test]
@@ -54,7 +54,6 @@ fn reads_column_level_references() {
     assert_eq!(fk.ref_table.name, "users");
     assert_eq!(fk.ref_columns, ["id"]);
     assert_eq!(fk.on_delete, Action::Cascade);
-    assert!(!fk.inferred);
 }
 
 #[test]
@@ -169,7 +168,7 @@ fn reads_enum_types_and_comments() {
          COMMENT ON TABLE public.orders IS 'One per checkout.';
          COMMENT ON COLUMN public.orders.status IS 'Where it is in the flow.';",
     );
-    let status = &outcome.value.enums[0];
+    let status = &outcome.value.enums()[0];
     assert_eq!(status.schema.as_deref(), Some("public"));
     assert_eq!(status.name, "order_status");
     assert_eq!(status.values, ["pending", "paid"]);
@@ -193,7 +192,7 @@ fn statements_about_unknown_tables_are_ignored() {
          CREATE INDEX audit_at_idx ON public.audit (at);
          COMMENT ON TABLE public.audit IS 'not a table CrabER knows';",
     );
-    assert_eq!(outcome.value.tables.len(), 1);
+    assert_eq!(outcome.value.tables().len(), 1);
     assert!(outcome.diagnostics.is_empty(), "{:?}", outcome.diagnostics);
 }
 
@@ -203,10 +202,8 @@ fn unsupported_statements_warn_but_do_not_lose_the_schema() {
         "CREATE TABLE users (id bigint PRIMARY KEY, nickname text);
          ALTER TABLE ONLY users ALTER COLUMN nickname SET NOT NULL;",
     );
-    assert_eq!(outcome.value.tables.len(), 1);
-    assert!(!outcome.has_errors());
+    assert_eq!(outcome.value.tables().len(), 1);
     assert_eq!(outcome.diagnostics.len(), 1);
-    assert_eq!(outcome.diagnostics[0].severity, Severity::Warning);
 }
 
 /// pg_dump emits these by the dozen and none of them change the picture.
@@ -228,12 +225,12 @@ fn irrelevant_statements_are_skipped_silently() {
 
 #[test]
 fn unparsable_input_is_an_error_not_a_panic() {
-    let outcome = postgres("this is not sql at all");
-    assert!(outcome.has_errors());
+    let error = parse("this is not sql at all", Dialect::Postgres, "test").unwrap_err();
     assert!(
-        outcome.value.tables.is_empty(),
-        "{:?}",
-        outcome.value.tables
+        error
+            .to_string()
+            .starts_with("could not parse SQL as postgres"),
+        "{error}"
     );
 }
 
@@ -312,7 +309,6 @@ fn a_reference_without_columns_means_the_primary_key() {
     );
     assert_eq!(posts.fks[0].ref_columns, ["id"]);
     assert_eq!(outcome.diagnostics.len(), 1, "{:?}", outcome.diagnostics);
-    assert_eq!(outcome.diagnostics[0].severity, Severity::Warning);
 }
 
 /// A key that names no columns can only be given its target's primary key
@@ -354,7 +350,7 @@ fn a_table_defined_twice_keeps_its_first_definition() {
     );
     let users: Vec<_> = outcome
         .value
-        .tables
+        .tables()
         .iter()
         .filter(|t| t.name == "users")
         .collect();
@@ -476,7 +472,7 @@ fn sqlite_internal_tables_stay_out_of_the_diagram() {
          CREATE TABLE IF NOT EXISTS \"authors\" (\"id\" integer PRIMARY KEY AUTOINCREMENT NOT NULL);",
     );
     assert!(outcome.diagnostics.is_empty(), "{:?}", outcome.diagnostics);
-    let names: Vec<_> = outcome.value.tables.iter().map(|t| &t.name).collect();
+    let names: Vec<_> = outcome.value.tables().iter().map(|t| &t.name).collect();
     assert_eq!(names, ["authors"]);
 }
 
@@ -485,7 +481,7 @@ fn sqlite_internal_tables_stay_out_of_the_diagram() {
 #[test]
 fn a_sqlite_prefixed_table_survives_in_another_dialect() {
     let outcome = postgres("CREATE TABLE sqlite_sequence (name text, seq bigint);");
-    assert_eq!(outcome.value.tables.len(), 1);
+    assert_eq!(outcome.value.tables().len(), 1);
 }
 
 /// `INTEGER PRIMARY KEY` is SQLite's rowid alias, and column-level `REFERENCES`
@@ -516,7 +512,7 @@ fn sqlite_rowid_alias_and_inline_references() {
 }
 
 fn bigquery(sql: &str) -> craber_core::Outcome<craber_core::Schema> {
-    parse(sql, Dialect::BigQuery, "test")
+    parse(sql, Dialect::BigQuery, "test").expect("the script parses")
 }
 
 /// A project is not a namespace the diagram draws, so `project.dataset.table`
@@ -625,7 +621,6 @@ fn a_skipped_statement_that_would_have_drawn_something_warns() {
          CREATE TABLE c (id int PRIMARY KEY);",
     );
     assert_eq!(outcome.diagnostics.len(), 1, "{:?}", outcome.diagnostics);
-    assert_eq!(outcome.diagnostics[0].severity, Severity::Warning);
     assert!(
         outcome.diagnostics[0]
             .context
@@ -662,14 +657,19 @@ fn a_semicolon_inside_a_function_body_does_not_end_the_statement() {
          CREATE TABLE a (id int PRIMARY KEY);",
     );
     assert!(outcome.diagnostics.is_empty(), "{:?}", outcome.diagnostics);
-    assert_eq!(outcome.value.tables.len(), 1);
+    assert_eq!(outcome.value.tables().len(), 1);
 }
 
 #[test]
 fn input_with_no_statement_that_parses_is_still_an_error() {
-    let outcome = postgres("this is not SQL at all;\nnor is this;");
-    assert!(outcome.has_errors(), "{:?}", outcome.diagnostics);
-    assert_eq!(outcome.value.tables, []);
+    assert!(
+        parse(
+            "this is not SQL at all;\nnor is this;",
+            Dialect::Postgres,
+            "test"
+        )
+        .is_err()
+    );
 }
 
 /// Several scripts read as one: the second file's `ALTER TABLE` finds the table
@@ -690,11 +690,10 @@ fn files_are_read_as_one_script_and_their_warnings_name_them() {
                 .to_owned(),
         ),
     ];
-    let outcome = parse_files(&sources, Dialect::Postgres, "migrations");
+    let outcome = parse_files(&sources, Dialect::Postgres, "migrations").expect("both parse");
     assert_eq!(outcome.value.name, "migrations");
     let fk = &outcome.value.table("order_items").unwrap().fks[0];
     assert_eq!(fk.ref_table.name, "orders");
-    assert!(!outcome.has_errors());
     assert_eq!(outcome.diagnostics.len(), 1, "{:?}", outcome.diagnostics);
     let context = outcome.diagnostics[0].context.as_deref().unwrap();
     assert!(context.starts_with("002_fk.sql line 2:"), "{context}");
@@ -708,12 +707,11 @@ fn a_file_that_cannot_be_read_is_an_error_only_when_none_can() {
         "CREATE TABLE users (id bigint PRIMARY KEY);".to_owned(),
     );
 
-    let outcome = parse_files(&[readable, unreadable.clone()], Dialect::Postgres, "s");
-    assert!(!outcome.has_errors());
-    assert_eq!(outcome.value.tables.len(), 1);
-    assert_eq!(outcome.diagnostics[0].severity, Severity::Warning);
+    let outcome =
+        parse_files(&[readable, unreadable.clone()], Dialect::Postgres, "s").expect("one parses");
+    assert_eq!(outcome.value.tables().len(), 1);
     assert_eq!(outcome.diagnostics[0].context.as_deref(), Some("b.sql"));
 
-    let outcome = parse_files(&[unreadable], Dialect::Postgres, "s");
-    assert!(outcome.has_errors());
+    let error = parse_files(&[unreadable], Dialect::Postgres, "s").unwrap_err();
+    assert!(error.to_string().ends_with("(b.sql)"), "{error}");
 }

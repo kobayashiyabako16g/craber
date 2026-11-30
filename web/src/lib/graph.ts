@@ -1,6 +1,6 @@
 import type { Edge, Node } from "@xyflow/react";
 
-import { qualifiedName, resolveRef, tableIndex } from "./schema";
+import { tableIndex } from "./schema";
 import type { Access, Cardinality, ColumnValue, ForeignKey, Table } from "@/types";
 
 /**
@@ -43,15 +43,23 @@ export type TableNodeType = Node<TableNodeData, "table">;
  */
 export type EndKind = "zero-many" | "zero-one" | "one-only";
 
+/** One referencing column and the column it points at. Either is the empty
+ *  string when the node does not draw it. */
+export type ColumnPair = { source: string; target: string };
+
 /** An edge, the columns it joins, and how each of its ends is drawn. */
 export type Relation = Edge<{
   sourceEnd: EndKind;
   targetEnd: EndKind;
+  /** Where the line attaches: the first pair of `joins`. One line is drawn per
+   *  key however many columns it has, and it has to land on one row. */
   sourceColumn: string;
   targetColumn: string;
+  /** Every pair of columns the key joins, in key order — one for most keys,
+   *  several for a composite one. What a relationship lights and how it is
+   *  described read all of them; only the line's anchor reads the first. */
+  joins: readonly ColumnPair[];
   cardinality: Cardinality;
-  /** Read from naming rather than from a constraint; drawn dashed. */
-  inferred: boolean;
   /** Set per render while one of its tables is selected or pointed at. */
   lit?: boolean;
 }> & {
@@ -100,10 +108,8 @@ export function bakedNodes(
   anchored: ReadonlyMap<string, ReadonlySet<string>>,
 ): TableNodeType[] {
   return tables.map((table) => {
-    const id = qualifiedName(table);
-    // Every column is drawn, so the coordinates are the ones laid out for a
-    // full-height node.
-    const position = table.positions?.allFields;
+    const id = table.id;
+    const position = table.position;
     return {
       id,
       type: "table" as const,
@@ -128,7 +134,7 @@ export function anchorColumns(
   relations: Relation[],
 ): Map<string, ReadonlySet<string>> {
   const anchors = new Map<string, Set<string>>(
-    tables.map((table) => [qualifiedName(table), new Set<string>()]),
+    tables.map((table) => [table.id, new Set<string>()]),
   );
   for (const { source, target, data } of relations) {
     if (data?.sourceColumn) anchors.get(source)?.add(data.sourceColumn);
@@ -139,20 +145,12 @@ export function anchorColumns(
 
 /** The column's name if the table has it, and the empty string if not. */
 function columnOf(table: Table | undefined, column: string | undefined): string {
-  return column && table?.columns?.some((c) => c.name === column) ? column : "";
+  return column && table?.columns.some((c) => c.name === column) ? column : "";
 }
 
 /**
- * The column an edge lands on in the referenced table: the one the key names,
- * or the primary key's when it names none. `craber-core` fills that in, so the
- * fallback is for a `schema.json` written before it did.
- */
-function referencedColumn(refColumns: string[] | undefined, target: Table | undefined) {
-  return refColumns?.[0] ?? target?.pk?.[0];
-}
-
-/**
- * Schema IR → React Flow edges, one per foreign key whose target resolves.
+ * Schema IR → React Flow edges, one per foreign key whose target `craber-core`
+ * resolved to a table of this schema.
  *
  * An edge's id is `<table>:<index of the key>`, which `workflow.ts` and the
  * details panel rely on to refer back to it.
@@ -162,21 +160,24 @@ export function toEdges(tables: Table[], stubLength: number): Relation[] {
   const edges: Relation[] = [];
 
   for (const table of tables) {
-    for (const [i, fk] of (table.fks ?? []).entries()) {
-      const source = qualifiedName(table);
-      const targetId = resolveRef(fk.refTable, byId);
+    for (const [i, fk] of table.fks.entries()) {
+      const source = table.id;
+      // Absent when the name means no table here, or more than one.
+      const targetId = fk.refTableId;
       if (!targetId) continue;
       const selfReference = source === targetId;
       const ends = endKinds(fk);
+      // Composite keys pair their columns by position.
+      const joins = fk.columns.map((column, at) => ({
+        source: columnOf(table, column),
+        target: columnOf(byId.get(targetId), fk.refColumns[at]),
+      }));
       edges.push({
         id: `${source}:${i}`,
         source,
         target: targetId,
         sourceHandle: null,
         targetHandle: null,
-        // Relationships CrabER inferred from naming rather than read from a
-        // constraint are drawn dashed, so the two are never confused.
-        className: fk.inferred ? "craber-edge-inferred" : "",
         // The referencing end carries the cardinality: many rows here point at
         // one row there, unless the FK is unique. The referenced end is always
         // the "one" side. Which *marker* draws it depends on the side the edge
@@ -188,13 +189,10 @@ export function toEdges(tables: Table[], stubLength: number): Relation[] {
           // tables says less than a line between two columns. Empty when the
           // column is not one the node draws, which falls the edge back to the
           // node's own middle rather than dropping it.
-          sourceColumn: columnOf(table, fk.columns[0]),
-          targetColumn: columnOf(
-            byId.get(targetId),
-            referencedColumn(fk.refColumns, byId.get(targetId)),
-          ),
+          sourceColumn: joins[0]?.source ?? "",
+          targetColumn: joins[0]?.target ?? "",
+          joins,
           cardinality: fk.cardinality,
-          inferred: fk.inferred,
         },
         // A bezier, held straight out of each node for the length of the
         // notation first: see `relationPath`, which is what `relation` draws.
@@ -255,7 +253,7 @@ export type Lit = {
  *
  * Takes the selected and the hovered table together, since both light the
  * diagram the same way and either may be absent. A column the node does not
- * draw (an empty `sourceColumn`) lights nothing, as there is no row to light.
+ * draw (an empty name in a pair) lights nothing, as there is no row to light.
  */
 export function litRelations(edges: Relation[], tables: (string | null)[]): Lit {
   const active = new Set(tables.filter((table): table is string => table !== null));
@@ -271,8 +269,10 @@ export function litRelations(edges: Relation[], tables: (string | null)[]): Lit 
     if (!active.has(edge.source) && !active.has(edge.target)) continue;
     lit.edges.add(edge.id);
     lit.tables.add(edge.source).add(edge.target);
-    light(edge.source, edge.data?.sourceColumn);
-    light(edge.target, edge.data?.targetColumn);
+    for (const join of edge.data?.joins ?? []) {
+      light(edge.source, join.source);
+      light(edge.target, join.target);
+    }
   }
   return lit;
 }
@@ -285,13 +285,13 @@ export type Relationship = {
   direction: "out" | "in";
   /** The table at the other end. */
   other: string;
-  /** The referencing column, `orders.user_id`, whichever end this table is. */
+  /** The referencing column, `orders.user_id`, whichever end this table is —
+   *  `orders.(tenant_id, user_id)` for a composite key. */
   from: string;
   /** The column it points at, `users.id`. */
   to: string;
   /** `n:1` or `1:1`, written from this table's side. */
   cardinality: string;
-  inferred: boolean;
 };
 
 /**
@@ -308,18 +308,23 @@ export function relationshipsOf(
   relations: Relation[],
   known: ReadonlyMap<string, Table>,
 ): Relationship[] {
-  const end = (id: string, column: string | undefined) =>
-    `${known.get(id)?.name ?? id}.${column || "?"}`;
+  // `users.id`, or `users.(tenant_id, id)` for a composite key.
+  const end = (id: string, columns: string[]) => {
+    const named = columns.map((column) => column || "?");
+    const list = named.length === 1 ? named[0] : `(${named.join(", ")})`;
+    return `${known.get(id)?.name ?? id}.${list ?? "?"}`;
+  };
+  const sources = (edge: Relation) => (edge.data?.joins ?? []).map((join) => join.source);
+  const targets = (edge: Relation) => (edge.data?.joins ?? []).map((join) => join.target);
   const outgoing = relations
     .filter((edge) => edge.source === table)
     .map((edge) => ({
       id: edge.id,
       direction: "out" as const,
       other: edge.target,
-      from: end(edge.source, edge.data?.sourceColumn),
-      to: end(edge.target, edge.data?.targetColumn),
+      from: end(edge.source, sources(edge)),
+      to: end(edge.target, targets(edge)),
       cardinality: cardinalityLabel(edge.data?.cardinality ?? "manyToOne", "from"),
-      inferred: edge.data?.inferred ?? false,
     }));
   // A self-reference is listed once, as the key this table declares.
   const incoming = relations
@@ -328,11 +333,10 @@ export function relationshipsOf(
       id: edge.id,
       direction: "in" as const,
       other: edge.source,
-      from: end(edge.source, edge.data?.sourceColumn),
-      to: end(edge.target, edge.data?.targetColumn),
+      from: end(edge.source, sources(edge)),
+      to: end(edge.target, targets(edge)),
       // Read from this table's side, so the "one" end is this one.
       cardinality: cardinalityLabel(edge.data?.cardinality ?? "manyToOne", "to"),
-      inferred: edge.data?.inferred ?? false,
     }));
   return [...outgoing, ...incoming];
 }

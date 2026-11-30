@@ -1,15 +1,15 @@
 //! `Schema::table`, the lookup by the name a reader would type.
 
-use craber_core::{Schema, Table};
+use craber_core::{Schema, SchemaDraft, Table};
 
 fn schema(tables: &[(Option<&str>, &str)]) -> Schema {
-    let mut schema = Schema::new("lookup");
+    let mut draft = SchemaDraft::new("lookup");
     for (namespace, name) in tables {
         let mut table = Table::new(*name);
         table.schema = namespace.map(str::to_owned);
-        schema.tables.push(table);
+        draft.tables.push(table);
     }
-    schema
+    draft.finish().value
 }
 
 #[test]

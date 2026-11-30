@@ -5,7 +5,7 @@
 //! tables overlap.
 //!
 //! The generator that writes `web/src/generated` is a unit test in
-//! `src/codegen.rs`, beside the functions it runs.
+//! `craber-tokens`.
 
 /// What the browser actually draws, measured against `web/src/theme.css`.
 ///

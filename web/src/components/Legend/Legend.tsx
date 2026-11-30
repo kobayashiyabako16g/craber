@@ -40,12 +40,6 @@ export function Legend() {
           {label}
         </li>
       ))}
-      <li className="craber-legend-item">
-        <svg width={WIDTH} height={16} viewBox={`0 0 ${WIDTH} 16`} aria-hidden="true">
-          <path d={`M0 8 H${WIDTH}`} {...STROKE} strokeDasharray="4 3" />
-        </svg>
-        inferred from naming
-      </li>
     </ul>
   );
 }

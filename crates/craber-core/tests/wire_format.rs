@@ -1,13 +1,10 @@
-//! Pins the `schema.json` wire format. The static site, the single-file HTML
-//! and the WASM demo all parse this shape, so a change here is a breaking
-//! change and should have to be reviewed as one.
+//! Pins the `schema.json` wire format. Every published site parses this shape,
+//! so a change here is a breaking change and should have to be reviewed as one.
 
-use craber_core::{
-    Action, Column, Detail, ForeignKey, Position, Positions, Schema, Table, TableRef, normalize,
-};
+use craber_core::{Action, Column, ForeignKey, Position, Schema, SchemaDraft, Table, TableRef};
 
 fn sample() -> Schema {
-    let mut schema = Schema::new("shop");
+    let mut draft = SchemaDraft::new("shop");
 
     let mut users = Table::new("users");
     users.schema = Some("public".into());
@@ -20,7 +17,7 @@ fn sample() -> Schema {
         },
         Column::new("email", "text"),
     ];
-    users.positions = Some(Positions::uniform(Position::new(0.0, 0.0)));
+    users.position = Some(Position::new(0.0, 0.0));
 
     let mut orders = Table::new("orders");
     orders.schema = Some("public".into());
@@ -40,16 +37,12 @@ fn sample() -> Schema {
         on_delete: Action::Cascade,
         ..ForeignKey::new("user_id", TableRef::qualified("public", "users"), "id")
     }];
-    // The detail levels share an x and differ in y, the way a real layout
-    // emits them.
-    let mut orders_positions = Positions::uniform(Position::new(320.0, 0.0));
-    orders_positions.set(Detail::AllFields, Position::new(320.0, 180.0));
-    orders.positions = Some(orders_positions);
+    orders.position = Some(Position::new(320.0, 180.0));
 
-    schema.tables = vec![users, orders];
-    let diagnostics = normalize(&mut schema);
-    assert!(diagnostics.is_empty(), "{diagnostics:?}");
-    schema
+    draft.tables = vec![users, orders];
+    let outcome = draft.finish();
+    assert!(outcome.diagnostics.is_empty(), "{:?}", outcome.diagnostics);
+    outcome.value
 }
 
 #[test]

@@ -8,7 +8,7 @@
  * classNames.test.ts holds the list and fails on a class in the wrong file.
  *
  * The design tokens — colours, node metrics — are NOT here either: they are
- * generated into `generated/tokens.css` from crates/craber-core/src/theme.rs,
+ * generated into `generated/tokens.css` from crates/craber-tokens,
  * because the Rust layout positions a node from the same numbers the browser
  * sizes it with, and the two drifting apart draws overlapping tables. Change a
  * token there and run `just bindings`.

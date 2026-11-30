@@ -3,10 +3,11 @@ source: crates/craber-core/tests/wire_format.rs
 expression: sample()
 ---
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "name": "shop",
   "tables": [
     {
+      "id": "public.users",
       "schema": "public",
       "name": "users",
       "comment": "Registered accounts",
@@ -22,25 +23,18 @@ expression: sample()
           "nullable": true
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 0.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 0.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 0.0,
-          "y": 0.0
-        }
+      "fks": [],
+      "position": {
+        "x": 0.0,
+        "y": 0.0
       }
     },
     {
+      "id": "public.orders",
       "schema": "public",
       "name": "orders",
       "columns": [
@@ -55,6 +49,7 @@ expression: sample()
           "nullable": false
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
@@ -68,30 +63,21 @@ expression: sample()
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "cascade",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 320.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 320.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 320.0,
-          "y": 180.0
-        }
+      "position": {
+        "x": 320.0,
+        "y": 180.0
       }
     }
-  ]
+  ],
+  "enums": []
 }

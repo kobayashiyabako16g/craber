@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ColumnGlyph } from "@/components/ColumnGlyph/ColumnGlyph";
 import { CheckIcon, CloseIcon, CopyIcon, TableIcon } from "@/components/Icons/Icons";
 import { relationshipsOf, type Relation, type Relationship } from "@/lib/graph";
-import { foreignKeyColumns, primaryKeyColumns, qualifiedName, uniqueColumns } from "@/lib/schema";
+import { foreignKeyColumns, primaryKeyColumns, uniqueColumns } from "@/lib/schema";
 import { tableDdl } from "@/lib/sql";
 import type { SqlToken } from "@/lib/sqlHighlight";
 import type { Column, Table } from "@/types";
@@ -42,7 +42,7 @@ type Tab = (typeof TABS)[number]["id"];
 export function TableDetails({ table, relations, known, onSelect, onClose }: TableDetailsProps) {
   const [tab, setTab] = useState<Tab>("columns");
   const relationships = useMemo(
-    () => relationshipsOf(qualifiedName(table), relations, known),
+    () => relationshipsOf(table.id, relations, known),
     [table, relations, known],
   );
 
@@ -102,7 +102,7 @@ function ColumnsTab({
   const pk = primaryKeyColumns(table);
   const fk = foreignKeyColumns(table);
   const unique = uniqueColumns(table);
-  const indexes = table.indexes ?? [];
+  const indexes = table.indexes;
   // `relationshipsOf` writes a key's own end as `<table>.<column>`, so that is
   // what finds the keys a column carries.
   const targets = (column: Column) =>
@@ -113,7 +113,7 @@ function ColumnsTab({
 
   return (
     <>
-      {(table.columns ?? []).map((column) => (
+      {table.columns.map((column) => (
         <ColumnRow
           key={column.name}
           column={column}
@@ -259,9 +259,6 @@ function RelationList({
           >
             <span className="craber-details-relation-head">
               <span className="craber-details-relation-name">{relationship.other}</span>
-              {relationship.inferred && (
-                <span className="craber-details-badge is-plain">inferred</span>
-              )}
               <span className="craber-details-badge is-fk">{relationship.cardinality}</span>
             </span>
             <span className="craber-details-relation-join">

@@ -36,11 +36,11 @@ $ just web-build   # typecheck and build the frontend
 | `craber-layout` | IR → table positions |
 | `craber-export` | The formats `--format` names, and the dispatch between them |
 | `craber-site` | The static site `build` writes and `serve` hands out |
+| `craber-tokens` | The web app's colours and sizes, and the generator that writes them to `web/src/generated`. Not published |
 | `craber` | The CLI |
 
 A new output format is taught to `craber-export` and nowhere else — the binary
-asks it for bytes and does not know which crate produced them. The WASM crate is
-added when its milestone comes up, rather than sitting empty.
+asks it for bytes and does not know which crate produced them.
 
 ## Two rules that are easy to break by accident
 
@@ -60,10 +60,10 @@ one hand-written file; it is a barrel over the generated ones.)
 
 `tsc --noEmit` and `pnpm test` (`just web-test`). The tests cover the modules
 that have no React in them — `lib/graph.ts`, `lib/anchors.ts`,
-`lib/schema.ts`, `lib/sql.ts`, `lib/viewState.ts` — and in particular the rules that are
-stated once on each side of the language boundary: `resolveRef` has to agree
-with `SchemaIndex::resolve`. A disagreement there is not an error, it is one schema
-drawn as two different diagrams.
+`lib/schema.ts`, `lib/sql.ts`, `lib/viewState.ts`. Which table a name means is
+not among the things they check, because the frontend never decides it:
+`craber-core` resolves every reference and writes the answer into the file
+(`refTableId`, `tableId`), so there is no second copy of the rule to drift.
 
 Components are not unit-tested. Looking at the diagram in a browser is what
 checks those, which is what `.claude/skills/ui-check` is for.
@@ -71,10 +71,12 @@ checks those, which is what `.claude/skills/ui-check` is for.
 ## Parsing is allowed to fail partially
 
 Real schemas contain syntax CrabER does not handle. The parser returns an
-`Outcome<Schema>` — a schema *plus* a list of `Diagnostic`s — rather than a
-`Result`, so an unreadable statement produces a warning and a slightly
-incomplete diagram instead of no diagram at all. When you add coverage for new
-syntax, keep that shape: warn and continue, never bail.
+`Outcome<Schema>` — a schema *plus* a list of `Diagnostic`s, all of them
+warnings — so an unreadable statement produces a warning and a slightly
+incomplete diagram instead of no diagram at all. The `Result` around it is for
+the one case with nothing to draw: a source not one statement of which could
+be read. When you add coverage for new syntax, keep that shape: warn and
+continue, never bail.
 
 ## Commits and pull requests
 

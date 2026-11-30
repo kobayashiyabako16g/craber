@@ -54,7 +54,7 @@ fn writes_a_servable_directory() {
         serde_json::from_slice(&std::fs::read(out.join("schema.json")).expect("schema.json"))
             .expect("valid JSON");
     assert_eq!(schema["name"], "tiny");
-    assert_eq!(schema["schemaVersion"], 2);
+    assert_eq!(schema["schemaVersion"], 3);
 
     // An agent handed the site's URL starts from llms.txt, which points at the
     // schema as text.
@@ -64,14 +64,10 @@ fn writes_a_servable_directory() {
     insta::assert_snapshot!("schema_md", markdown);
     let tables = schema["tables"].as_array().expect("tables");
     assert_eq!(tables.len(), 6, "every table in fixtures/tiny.sql");
-    // Coordinates are baked in by craber-layout — one set per detail level,
-    // since a node's height depends on how much of the table is drawn. The
-    // frontend picks a level; it never lays out.
+    // Coordinates are baked in by craber-layout; the frontend never lays out.
     assert!(
-        tables.iter().all(|t| ["tableName", "keyOnly", "allFields"]
-            .iter()
-            .all(|level| t["positions"][level].is_object())),
-        "every table needs a position per detail level: {schema}"
+        tables.iter().all(|t| t["position"].is_object()),
+        "every table needs a position: {schema}"
     );
 
     assert_exists(&out.join("serve.json"));
@@ -197,17 +193,6 @@ fn rebuilding_clears_the_previous_bundle_but_not_other_files() {
     assert!(theirs.exists(), "CNAME was not CrabER's to delete");
     assert_exists(&out.join("index.html"));
     std::fs::remove_dir_all(&out).ok();
-}
-
-/// `--single-file` is declared but not built. Writing a directory instead —
-/// which is what the user would find — would be worse than the error.
-#[test]
-fn single_file_says_it_is_not_implemented() {
-    let out = out_dir("single-file");
-    let output = build(&out, &["--single-file"]);
-    assert!(!output.status.success());
-    assert!(String::from_utf8_lossy(&output.stderr).contains("not implemented"));
-    assert!(!out.exists(), "nothing should have been written");
 }
 
 #[test]

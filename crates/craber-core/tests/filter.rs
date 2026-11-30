@@ -1,18 +1,18 @@
-use craber_core::{Filter, ForeignKey, Schema, Table, TableRef};
+use craber_core::{Filter, ForeignKey, Schema, SchemaDraft, Table, TableRef};
 
 /// users <- orders <- order_items, plus an unrelated `logs` island.
 fn chain() -> Schema {
-    let mut schema = Schema::new("chain");
+    let mut draft = SchemaDraft::new("chain");
     let mut orders = Table::new("orders");
     orders.fks = vec![ForeignKey::new("user_id", TableRef::new("users"), "id")];
     let mut items = Table::new("order_items");
     items.fks = vec![ForeignKey::new("order_id", TableRef::new("orders"), "id")];
-    schema.tables = vec![Table::new("users"), orders, items, Table::new("logs")];
-    schema
+    draft.tables = vec![Table::new("users"), orders, items, Table::new("logs")];
+    draft.finish().value
 }
 
 fn names(schema: &Schema) -> Vec<&str> {
-    schema.tables.iter().map(|t| t.name.as_str()).collect()
+    schema.tables().iter().map(|t| t.name.as_str()).collect()
 }
 
 #[test]

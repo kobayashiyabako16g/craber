@@ -1,10 +1,9 @@
-//! `schema.md`: the site's schema as text, for a reader that is not a browser.
+//! The schema as Markdown, for a reader that is not a browser.
 //!
-//! Written for an AI agent handed the site's URL, which cannot read the canvas
-//! and wants every fact a query needs — which column joins to which, what may be NULL — in as
-//! few tokens as possible. `schema.json` has the facts but also every table's
-//! coordinates, and Mermaid's `erDiagram` has no way to say nullability,
-//! defaults, indexes, referential actions or enum values.
+//! Written for an AI agent, which cannot read the canvas and wants every fact a
+//! query needs — which column joins to which, what may be NULL — in as few
+//! tokens as possible. `schema.json` has the facts but also every table's
+//! coordinates. A published site carries this as `schema.md`.
 //!
 //! Sections a table does not have are left out rather than written empty: a
 //! heading over nothing is tokens that say nothing.
@@ -15,17 +14,18 @@ use craber_core::{Action, Cardinality, Column, ForeignKey, Schema, Table, TableI
 
 pub(crate) fn encode(schema: &Schema) -> String {
     let mut out = format!("# {}\n", schema.name);
-    for table in &schema.tables {
+    for table in schema.tables() {
         write_table(&mut out, table);
     }
-    if !schema.enums.is_empty() {
+    if !schema.enums().is_empty() {
         out.push_str("\n## Enums\n\n");
-        for enumeration in &schema.enums {
-            let name = match enumeration.schema.as_deref() {
-                Some(schema) if !schema.is_empty() => format!("{schema}.{}", enumeration.name),
-                _ => enumeration.name.clone(),
-            };
-            let _ = writeln!(out, "- {name}: {}", enumeration.values.join(", "));
+        for enumeration in schema.enums() {
+            let _ = writeln!(
+                out,
+                "- {}: {}",
+                enumeration.qualified_name(),
+                enumeration.values.join(", ")
+            );
         }
     }
     out
@@ -108,9 +108,6 @@ fn write_fk(out: &mut String, fk: &ForeignKey) {
     if fk.optional {
         out.push_str(", optional");
     }
-    if fk.inferred {
-        out.push_str(", inferred from naming");
-    }
     if let Some(name) = &fk.name {
         let _ = write!(out, " `{name}`");
     }
@@ -152,9 +149,11 @@ fn cell(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::encode;
-    use craber_core::{Action, Column, EnumType, ForeignKey, Schema, Table, TableIndex, TableRef};
+    use craber_core::{
+        Action, Column, EnumType, ForeignKey, Schema, SchemaDraft, Table, TableIndex, TableRef,
+    };
 
-    fn shop() -> Schema {
+    fn draft() -> SchemaDraft {
         let mut users = Table::new("users");
         users.columns = vec![Column::new("id", "bigint"), Column::new("email", "text")];
         users.columns[0].nullable = false;
@@ -172,9 +171,13 @@ mod tests {
                 .with_actions(Action::Cascade, Action::NoAction),
         ];
 
-        let mut schema = Schema::new("shop");
-        schema.tables = vec![users, orders];
-        schema
+        let mut draft = SchemaDraft::new("shop");
+        draft.tables = vec![users, orders];
+        draft
+    }
+
+    fn shop() -> Schema {
+        draft().finish().value
     }
 
     #[test]
@@ -185,7 +188,8 @@ mod tests {
             "{encoded}"
         );
         assert!(
-            encoded.contains("- (user_id) → users(id), on delete CASCADE, many-to-one\n"),
+            // `user_id` is nullable, so finishing the draft marks the key optional.
+            encoded.contains("- (user_id) → users(id), on delete CASCADE, many-to-one, optional\n"),
             "{encoded}"
         );
     }
@@ -214,19 +218,21 @@ mod tests {
 
     #[test]
     fn enums_list_their_values() {
-        let mut schema = shop();
-        schema.enums = vec![EnumType {
+        let mut draft = draft();
+        draft.enums = vec![EnumType {
             schema: Some("public".into()),
             name: "status".into(),
             values: vec!["paid".into(), "shipped".into()],
         }];
+        let schema = draft.finish().value;
         assert!(encode(&schema).contains("- public.status: paid, shipped\n"));
     }
 
     #[test]
     fn a_cell_cannot_break_the_table() {
-        let mut schema = shop();
-        schema.tables[0].columns[1].comment = Some("a | b\nc".into());
+        let mut draft = draft();
+        draft.tables[0].columns[1].comment = Some("a | b\nc".into());
+        let schema = draft.finish().value;
         assert!(encode(&schema).contains("| a \\| b c |"));
     }
 }

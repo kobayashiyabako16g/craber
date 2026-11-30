@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { table } from "./fixtures";
 import { forTables, initialFit, readViewState, viewReducer, viewStateUrl, type ViewState } from "./viewState";
 
 /** The page a link would be copied from. Both functions take their input as an
@@ -101,7 +102,7 @@ describe("readViewState's step", () => {
 });
 
 describe("forTables", () => {
-  const tables = [{ name: "users", schema: "public", columns: [] }, { name: "orders", columns: [] }];
+  const tables = [table("users", { schema: "public" }), table("orders")];
 
   it("keeps a selection and hidden tables the schema has", () => {
     const state = { ...readViewState("?table=public.users&hide=orders") };

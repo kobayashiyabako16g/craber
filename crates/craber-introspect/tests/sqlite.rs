@@ -85,7 +85,7 @@ fn database(name: &str) -> Schema {
 #[test]
 fn the_engines_own_tables_stay_out() {
     let schema = database("tables");
-    let names: Vec<&str> = schema.tables.iter().map(|t| t.name.as_str()).collect();
+    let names: Vec<&str> = schema.tables().iter().map(|t| t.name.as_str()).collect();
     assert_eq!(names, ["post_tags", "posts", "tags", "users"]);
 }
 
@@ -94,7 +94,7 @@ fn the_engines_own_tables_stay_out() {
 #[test]
 fn tables_are_not_namespaced() {
     let schema = database("namespace");
-    assert!(schema.tables.iter().all(|t| t.schema.is_none()));
+    assert!(schema.tables().iter().all(|t| t.schema.is_none()));
 }
 
 #[test]
@@ -222,7 +222,7 @@ fn relationships_are_annotated() {
 #[test]
 fn introspecting_agrees_with_parsing_the_same_ddl() {
     let live = database("round-trip");
-    let parsed = craber_parser::parse(DDL, Dialect::Sqlite, "round-trip");
+    let parsed = craber_parser::parse(DDL, Dialect::Sqlite, "round-trip").expect("the DDL parses");
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     assert_eq!(common::shape(&live), common::shape(&parsed.value));
 }

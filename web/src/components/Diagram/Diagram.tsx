@@ -46,7 +46,7 @@ export function Diagram({
   workflows: Workflow[];
   initial: ViewState;
 }) {
-  const tables = useMemo(() => schema.tables ?? [], [schema]);
+  const tables = schema.tables;
   const reactFlow = useReactFlow<TableNodeType>();
   const { zoom } = useViewport();
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -74,7 +74,6 @@ export function Diagram({
     view.workflow,
     view.step,
     relations,
-    known,
     hidden,
   );
 

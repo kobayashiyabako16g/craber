@@ -4,9 +4,17 @@ import type { Table } from "./Table";
 
 /**
  * A whole database, normalized. The root of `schema.json`.
+ *
+ * `tables` and `enums` are read through [`tables`](Self::tables) and
+ * [`enums`](Self::enums) and cannot be changed from outside this crate. A
+ * schema with tables in it comes from [`SchemaDraft::finish`](crate::SchemaDraft::finish)
+ * and nowhere else, so every one a caller can hold has been through the pass
+ * that fills in the relationship ends and resolves the references — and stays
+ * that way, because the only things that can still change the set of tables
+ * ([`Filter`](crate::Filter)) redo the part that depends on it.
  */
 export type Schema = { schemaVersion: number, 
 /**
  * Display name for the diagram — the database name, or the input filename.
  */
-name: string, tables?: Array<Table>, enums?: Array<EnumType>, };
+name: string, tables: Array<Table>, enums: Array<EnumType>, };

@@ -1,8 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "name": "wide",
   "tables": [
     {
+      "id": "public.tenants",
       "schema": "public",
       "name": "tenants",
       "columns": [
@@ -61,32 +62,23 @@
             "schema": "billing",
             "name": "plans"
           },
+          "refTableId": "billing.plans",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 700.0,
-          "y": 1634.7559
-        },
-        "keyOnly": {
-          "x": 700.0,
-          "y": 2536.557
-        },
-        "allFields": {
-          "x": 700.0,
-          "y": 3166.5938
-        }
+      "position": {
+        "x": 700.0,
+        "y": 3166.5938
       }
     },
     {
+      "id": "public.users",
       "schema": "public",
       "name": "users",
       "columns": [
@@ -145,32 +137,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 995.5568
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 1538.8566
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 1943.8896
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 1943.8896
       }
     },
     {
+      "id": "public.teams",
       "schema": "public",
       "name": "teams",
       "columns": [
@@ -218,32 +201,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 1462.5059
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 2274.682
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 2846.9688
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 2846.9688
       }
     },
     {
+      "id": "public.team_members",
       "schema": "public",
       "name": "team_members",
       "columns": [
@@ -310,12 +284,12 @@
             "schema": "public",
             "name": "teams"
           },
+          "refTableId": "public.teams",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -328,12 +302,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -346,32 +320,23 @@
             "schema": "public",
             "name": "roles"
           },
+          "refTableId": "public.roles",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 1488.0059
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 2221.0132
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 2796.3857
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 2796.3857
       }
     },
     {
+      "id": "public.roles",
       "schema": "public",
       "name": "roles",
       "columns": [
@@ -419,32 +384,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 1564.5059
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 2421.682
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 3037.9688
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 3037.9688
       }
     },
     {
+      "id": "public.permissions",
       "schema": "public",
       "name": "permissions",
       "columns": [
@@ -481,22 +437,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 1872.9966
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 2885.6157
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 3573.5947
-        }
+      "fks": [],
+      "position": {
+        "x": 1050.0,
+        "y": 3573.5947
       }
     },
     {
+      "id": "public.role_permissions",
       "schema": "public",
       "name": "role_permissions",
       "columns": [
@@ -551,12 +499,12 @@
             "schema": "public",
             "name": "roles"
           },
+          "refTableId": "public.roles",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -569,32 +517,23 @@
             "schema": "public",
             "name": "permissions"
           },
+          "refTableId": "public.permissions",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 1849.4966
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 2823.3657
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 3527.8445
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 3527.8445
       }
     },
     {
+      "id": "public.invitations",
       "schema": "public",
       "name": "invitations",
       "columns": [
@@ -666,12 +605,12 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -684,12 +623,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -702,32 +641,23 @@
             "schema": "public",
             "name": "roles"
           },
+          "refTableId": "public.roles",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 1590.0059
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 2412.0132
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 3009.3857
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 3009.3857
       }
     },
     {
+      "id": "public.user_profiles",
       "schema": "public",
       "name": "user_profiles",
       "columns": [
@@ -793,12 +723,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "oneToOne",
           "optional": false
         },
@@ -811,32 +741,23 @@
             "schema": "ref",
             "name": "countries"
           },
+          "refTableId": "ref.countries",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 0.0
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 0.0
       }
     },
     {
+      "id": "public.user_settings",
       "schema": "public",
       "name": "user_settings",
       "columns": [
@@ -909,12 +830,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "oneToOne",
           "optional": false
         },
@@ -927,12 +848,12 @@
             "schema": "ref",
             "name": "locales"
           },
+          "refTableId": "ref.locales",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -945,32 +866,23 @@
             "schema": "ref",
             "name": "timezones"
           },
+          "refTableId": "ref.timezones",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 3579.161
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 5576.954
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 7060.873
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 7060.873
       }
     },
     {
+      "id": "public.sessions",
       "schema": "public",
       "name": "sessions",
       "columns": [
@@ -1023,32 +935,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 375.7744
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 584.28284
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 701.04175
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 701.04175
       }
     },
     {
+      "id": "public.api_keys",
       "schema": "public",
       "name": "api_keys",
       "columns": [
@@ -1108,12 +1011,12 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -1126,32 +1029,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 1943.4966
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 2984.3657
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 3710.8447
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 3710.8447
       }
     },
     {
+      "id": "public.api_key_scopes",
       "schema": "public",
       "name": "api_key_scopes",
       "columns": [
@@ -1206,12 +1100,12 @@
             "schema": "public",
             "name": "api_keys"
           },
+          "refTableId": "public.api_keys",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -1224,32 +1118,23 @@
             "schema": "public",
             "name": "permissions"
           },
+          "refTableId": "public.permissions",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 2052.018
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 3172.722
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 3963.3083
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 3963.3083
       }
     },
     {
+      "id": "public.oauth_providers",
       "schema": "public",
       "name": "oauth_providers",
       "columns": [
@@ -1281,22 +1166,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 2519.9966
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 3888.3657
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 4933.8447
-        }
+      "fks": [],
+      "position": {
+        "x": 1050.0,
+        "y": 4933.8447
       }
     },
     {
+      "id": "public.oauth_identities",
       "schema": "public",
       "name": "oauth_identities",
       "columns": [
@@ -1356,12 +1233,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -1374,32 +1251,23 @@
             "schema": "public",
             "name": "oauth_providers"
           },
+          "refTableId": "public.oauth_providers",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 2492.4966
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 3860.6157
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 4895.0947
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 4895.0947
       }
     },
     {
+      "id": "billing.plans",
       "schema": "billing",
       "name": "plans",
       "columns": [
@@ -1452,32 +1320,23 @@
             "schema": "ref",
             "name": "currencies"
           },
+          "refTableId": "ref.currencies",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 350.0,
-          "y": 1634.7559
-        },
-        "keyOnly": {
-          "x": 350.0,
-          "y": 2536.557
-        },
-        "allFields": {
-          "x": 350.0,
-          "y": 3166.5938
-        }
+      "position": {
+        "x": 350.0,
+        "y": 3166.5938
       }
     },
     {
+      "id": "billing.plan_features",
       "schema": "billing",
       "name": "plan_features",
       "columns": [
@@ -1537,12 +1396,12 @@
             "schema": "billing",
             "name": "plans"
           },
+          "refTableId": "billing.plans",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -1555,32 +1414,23 @@
             "schema": "billing",
             "name": "features"
           },
+          "refTableId": "billing.features",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 700.0,
-          "y": 1472.1663
-        },
-        "keyOnly": {
-          "x": 700.0,
-          "y": 2332.8506
-        },
-        "allFields": {
-          "x": 700.0,
-          "y": 2918.5515
-        }
+      "position": {
+        "x": 700.0,
+        "y": 2918.5515
       }
     },
     {
+      "id": "billing.features",
       "schema": "billing",
       "name": "features",
       "columns": [
@@ -1617,22 +1467,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 350.0,
-          "y": 1472.1663
-        },
-        "keyOnly": {
-          "x": 350.0,
-          "y": 2354.8506
-        },
-        "allFields": {
-          "x": 350.0,
-          "y": 2929.5515
-        }
+      "fks": [],
+      "position": {
+        "x": 350.0,
+        "y": 2929.5515
       }
     },
     {
+      "id": "billing.subscriptions",
       "schema": "billing",
       "name": "subscriptions",
       "columns": [
@@ -1692,12 +1534,12 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -1710,32 +1552,23 @@
             "schema": "billing",
             "name": "plans"
           },
+          "refTableId": "billing.plans",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 2750.891
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 4254.8096
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 5437.448
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 5437.448
       }
     },
     {
+      "id": "billing.subscription_items",
       "schema": "billing",
       "name": "subscription_items",
       "columns": [
@@ -1795,12 +1628,12 @@
             "schema": "billing",
             "name": "subscriptions"
           },
+          "refTableId": "billing.subscriptions",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -1813,32 +1646,23 @@
             "schema": "billing",
             "name": "features"
           },
+          "refTableId": "billing.features",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 2774.391
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 4295.0596
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 5488.698
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 5488.698
       }
     },
     {
+      "id": "billing.invoices",
       "schema": "billing",
       "name": "invoices",
       "columns": [
@@ -1897,32 +1721,23 @@
             "schema": "billing",
             "name": "subscriptions"
           },
+          "refTableId": "billing.subscriptions",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 2594.4966
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 4029.6157
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 5108.0947
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 5108.0947
       }
     },
     {
+      "id": "billing.invoice_lines",
       "schema": "billing",
       "name": "invoice_lines",
       "columns": [
@@ -1975,32 +1790,23 @@
             "schema": "billing",
             "name": "invoices"
           },
+          "refTableId": "billing.invoices",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 2723.932
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 4229.297
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 5368.453
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 5368.453
       }
     },
     {
+      "id": "billing.payments",
       "schema": "billing",
       "name": "payments",
       "columns": [
@@ -2060,12 +1866,12 @@
             "schema": "billing",
             "name": "invoices"
           },
+          "refTableId": "billing.invoices",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -2078,32 +1884,23 @@
             "schema": "billing",
             "name": "payment_methods"
           },
+          "refTableId": "billing.payment_methods",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 1950.0181
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 3003.722
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 3750.3083
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 3750.3083
       }
     },
     {
+      "id": "billing.payment_methods",
       "schema": "billing",
       "name": "payment_methods",
       "columns": [
@@ -2156,32 +1953,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 1747.4966
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 2676.3657
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 3314.8445
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 3314.8445
       }
     },
     {
+      "id": "billing.refunds",
       "schema": "billing",
       "name": "refunds",
       "columns": [
@@ -2234,32 +2022,23 @@
             "schema": "billing",
             "name": "payments"
           },
+          "refTableId": "billing.payments",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2100.0,
-          "y": 1950.0181
-        },
-        "keyOnly": {
-          "x": 2100.0,
-          "y": 3014.722
-        },
-        "allFields": {
-          "x": 2100.0,
-          "y": 3750.3083
-        }
+      "position": {
+        "x": 2100.0,
+        "y": 3750.3083
       }
     },
     {
+      "id": "billing.coupons",
       "schema": "billing",
       "name": "coupons",
       "columns": [
@@ -2296,22 +2075,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 3130.9634
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 4875.4346
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 6200.0703
-        }
+      "fks": [],
+      "position": {
+        "x": 1050.0,
+        "y": 6200.0703
       }
     },
     {
+      "id": "billing.coupon_redemptions",
       "schema": "billing",
       "name": "coupon_redemptions",
       "columns": [
@@ -2366,12 +2137,12 @@
             "schema": "billing",
             "name": "coupons"
           },
+          "refTableId": "billing.coupons",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -2384,32 +2155,23 @@
             "schema": "billing",
             "name": "subscriptions"
           },
+          "refTableId": "billing.subscriptions",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 3130.9634
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 4853.4346
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 6200.0703
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 6200.0703
       }
     },
     {
+      "id": "billing.credit_notes",
       "schema": "billing",
       "name": "credit_notes",
       "columns": [
@@ -2457,32 +2219,23 @@
             "schema": "billing",
             "name": "invoices"
           },
+          "refTableId": "billing.invoices",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 2825.932
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 4376.297
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 5581.453
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 5581.453
       }
     },
     {
+      "id": "billing.tax_rates",
       "schema": "billing",
       "name": "tax_rates",
       "columns": [
@@ -2530,32 +2283,23 @@
             "schema": "ref",
             "name": "countries"
           },
+          "refTableId": "ref.countries",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 1095.739
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 1642.343
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 2107.4482
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 2107.4482
       }
     },
     {
+      "id": "billing.invoice_taxes",
       "schema": "billing",
       "name": "invoice_taxes",
       "columns": [
@@ -2610,12 +2354,12 @@
             "schema": "billing",
             "name": "invoices"
           },
+          "refTableId": "billing.invoices",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -2628,32 +2372,23 @@
             "schema": "billing",
             "name": "tax_rates"
           },
+          "refTableId": "billing.tax_rates",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 1220.5029
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 1777.6766
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 2331.5154
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 2331.5154
       }
     },
     {
+      "id": "billing.usage_records",
       "schema": "billing",
       "name": "usage_records",
       "columns": [
@@ -2706,32 +2441,23 @@
             "schema": "billing",
             "name": "subscription_items"
           },
+          "refTableId": "billing.subscription_items",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 2927.932
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 4528.797
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 5777.953
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 5777.953
       }
     },
     {
+      "id": "public.workspaces",
       "schema": "public",
       "name": "workspaces",
       "columns": [
@@ -2779,32 +2505,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 1234.8965
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 1956.5924
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 2469.5586
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 2469.5586
       }
     },
     {
+      "id": "public.projects",
       "schema": "public",
       "name": "projects",
       "columns": [
@@ -2864,12 +2581,12 @@
             "schema": "public",
             "name": "workspaces"
           },
+          "refTableId": "public.workspaces",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -2882,32 +2599,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 888.20557
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 1337.4502
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 1730.8081
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 1730.8081
       }
     },
     {
+      "id": "public.project_members",
       "schema": "public",
       "name": "project_members",
       "columns": [
@@ -2974,12 +2682,12 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -2992,12 +2700,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -3010,32 +2718,23 @@
             "schema": "public",
             "name": "roles"
           },
+          "refTableId": "public.roles",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 1408.5029
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 2099.6768
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 2697.5154
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 2697.5154
       }
     },
     {
+      "id": "public.documents",
       "schema": "public",
       "name": "documents",
       "columns": [
@@ -3107,12 +2806,12 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -3125,12 +2824,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -3143,32 +2842,23 @@
             "schema": "public",
             "name": "folders"
           },
+          "refTableId": "public.folders",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2100.0,
-          "y": 573.6128
-        },
-        "keyOnly": {
-          "x": 2100.0,
-          "y": 767.81885
-        },
-        "allFields": {
-          "x": 2100.0,
-          "y": 981.78516
-        }
+      "position": {
+        "x": 2100.0,
+        "y": 981.78516
       }
     },
     {
+      "id": "public.folders",
       "schema": "public",
       "name": "folders",
       "columns": [
@@ -3216,32 +2906,23 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 573.6128
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 789.81885
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 1003.78516
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 1003.78516
       }
     },
     {
+      "id": "public.document_revisions",
       "schema": "public",
       "name": "document_revisions",
       "columns": [
@@ -3301,12 +2982,12 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -3319,32 +3000,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 358.70654
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 476.4204
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 647.55054
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 647.55054
       }
     },
     {
+      "id": "public.comments",
       "schema": "public",
       "name": "comments",
       "columns": [
@@ -3404,12 +3076,12 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -3422,32 +3094,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 245.8706
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 266.45947
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 389.70288
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 389.70288
       }
     },
     {
+      "id": "public.comment_reactions",
       "schema": "public",
       "name": "comment_reactions",
       "columns": [
@@ -3507,12 +3170,12 @@
             "schema": "public",
             "name": "comments"
           },
+          "refTableId": "public.comments",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -3525,32 +3188,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2800.0,
-          "y": 233.70654
-        },
-        "keyOnly": {
-          "x": 2800.0,
-          "y": 252.20947
-        },
-        "allFields": {
-          "x": 2800.0,
-          "y": 380.92554
-        }
+      "position": {
+        "x": 2800.0,
+        "y": 380.92554
       }
     },
     {
+      "id": "public.attachments",
       "schema": "public",
       "name": "attachments",
       "columns": [
@@ -3617,12 +3271,12 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -3635,12 +3289,12 @@
             "schema": "public",
             "name": "comments"
           },
+          "refTableId": "public.comments",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -3653,32 +3307,23 @@
             "schema": "public",
             "name": "blobs"
           },
+          "refTableId": "public.blobs",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2800.0,
-          "y": 343.9253
-        },
-        "keyOnly": {
-          "x": 2800.0,
-          "y": 421.20947
-        },
-        "allFields": {
-          "x": 2800.0,
-          "y": 597.62866
-        }
+      "position": {
+        "x": 2800.0,
+        "y": 597.62866
       }
     },
     {
+      "id": "public.blobs",
       "schema": "public",
       "name": "blobs",
       "columns": [
@@ -3737,32 +3382,23 @@
             "schema": "public",
             "name": "storage_backends"
           },
+          "refTableId": "public.storage_backends",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 175.12854
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 249.74683
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 265.11426
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 265.11426
       }
     },
     {
+      "id": "public.storage_backends",
       "schema": "public",
       "name": "storage_backends",
       "columns": [
@@ -3788,25 +3424,18 @@
           "default": "now()"
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 700.0,
-          "y": 175.12854
-        },
-        "keyOnly": {
-          "x": 700.0,
-          "y": 260.74683
-        },
-        "allFields": {
-          "x": 700.0,
-          "y": 276.11426
-        }
+      "fks": [],
+      "position": {
+        "x": 700.0,
+        "y": 276.11426
       }
     },
     {
+      "id": "public.tags",
       "schema": "public",
       "name": "tags",
       "columns": [
@@ -3854,32 +3483,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2100.0,
-          "y": 1583.3052
-        },
-        "keyOnly": {
-          "x": 2100.0,
-          "y": 2404.1172
-        },
-        "allFields": {
-          "x": 2100.0,
-          "y": 3047.8477
-        }
+      "position": {
+        "x": 2100.0,
+        "y": 3047.8477
       }
     },
     {
+      "id": "public.taggings",
       "schema": "public",
       "name": "taggings",
       "columns": [
@@ -3934,12 +3554,12 @@
             "schema": "public",
             "name": "tags"
           },
+          "refTableId": "public.tags",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -3952,32 +3572,23 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 1583.3052
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 2393.1172
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 3047.8477
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 3047.8477
       }
     },
     {
+      "id": "public.document_shares",
       "schema": "public",
       "name": "document_shares",
       "columns": [
@@ -4037,12 +3648,12 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -4055,32 +3666,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 803.11285
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 1144.5688
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 1463.0352
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 1463.0352
       }
     },
     {
+      "id": "public.templates",
       "schema": "public",
       "name": "templates",
       "columns": [
@@ -4133,32 +3735,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 543.0204
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 871.5808
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 1054.3777
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 1054.3777
       }
     },
     {
+      "id": "public.favorites",
       "schema": "public",
       "name": "favorites",
       "columns": [
@@ -4213,12 +3806,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -4231,32 +3824,23 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 1170.7378
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 1708.2563
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 2239.8477
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 2239.8477
       }
     },
     {
+      "id": "public.boards",
       "schema": "public",
       "name": "boards",
       "columns": [
@@ -4304,32 +3888,23 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 892.96576
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 1291.1536
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 1662.3181
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 1662.3181
       }
     },
     {
+      "id": "public.board_columns",
       "schema": "public",
       "name": "board_columns",
       "columns": [
@@ -4382,32 +3957,23 @@
             "schema": "public",
             "name": "boards"
           },
+          "refTableId": "public.boards",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2100.0,
-          "y": 675.6128
-        },
-        "keyOnly": {
-          "x": 2100.0,
-          "y": 958.81885
-        },
-        "allFields": {
-          "x": 2100.0,
-          "y": 1216.7852
-        }
+      "position": {
+        "x": 2100.0,
+        "y": 1216.7852
       }
     },
     {
+      "id": "public.cards",
       "schema": "public",
       "name": "cards",
       "columns": [
@@ -4479,12 +4045,12 @@
             "schema": "public",
             "name": "board_columns"
           },
+          "refTableId": "public.board_columns",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -4497,12 +4063,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -4515,32 +4081,23 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 599.1128
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 806.56885
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 1037.0352
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 1037.0352
       }
     },
     {
+      "id": "public.card_labels",
       "schema": "public",
       "name": "card_labels",
       "columns": [
@@ -4595,12 +4152,12 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -4613,32 +4170,23 @@
             "schema": "public",
             "name": "labels"
           },
+          "refTableId": "public.labels",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2800.0,
-          "y": 803.11285
-        },
-        "keyOnly": {
-          "x": 2800.0,
-          "y": 1139.0688
-        },
-        "allFields": {
-          "x": 2800.0,
-          "y": 1489.1602
-        }
+      "position": {
+        "x": 2800.0,
+        "y": 1489.1602
       }
     },
     {
+      "id": "public.labels",
       "schema": "public",
       "name": "labels",
       "columns": [
@@ -4691,32 +4239,23 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 905.11285
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 1313.5688
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 1676.0352
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 1676.0352
       }
     },
     {
+      "id": "public.checklists",
       "schema": "public",
       "name": "checklists",
       "columns": [
@@ -4764,32 +4303,23 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2800.0,
-          "y": 701.11285
-        },
-        "keyOnly": {
-          "x": 2800.0,
-          "y": 992.06885
-        },
-        "allFields": {
-          "x": 2800.0,
-          "y": 1278.9102
-        }
+      "position": {
+        "x": 2800.0,
+        "y": 1278.9102
       }
     },
     {
+      "id": "public.checklist_items",
       "schema": "public",
       "name": "checklist_items",
       "columns": [
@@ -4842,32 +4372,23 @@
             "schema": "public",
             "name": "checklists"
           },
+          "refTableId": "public.checklists",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 3150.0,
-          "y": 701.11285
-        },
-        "keyOnly": {
-          "x": 3150.0,
-          "y": 992.06885
-        },
-        "allFields": {
-          "x": 3150.0,
-          "y": 1267.9102
-        }
+      "position": {
+        "x": 3150.0,
+        "y": 1267.9102
       }
     },
     {
+      "id": "public.card_watchers",
       "schema": "public",
       "name": "card_watchers",
       "columns": [
@@ -4922,12 +4443,12 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -4940,32 +4461,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2800.0,
-          "y": 497.1128
-        },
-        "keyOnly": {
-          "x": 2800.0,
-          "y": 654.06885
-        },
-        "allFields": {
-          "x": 2800.0,
-          "y": 874.91016
-        }
+      "position": {
+        "x": 2800.0,
+        "y": 874.91016
       }
     },
     {
+      "id": "public.time_entries",
       "schema": "public",
       "name": "time_entries",
       "columns": [
@@ -5025,12 +4537,12 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -5043,32 +4555,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2800.0,
-          "y": 599.11285
-        },
-        "keyOnly": {
-          "x": 2800.0,
-          "y": 823.06885
-        },
-        "allFields": {
-          "x": 2800.0,
-          "y": 1065.9102
-        }
+      "position": {
+        "x": 2800.0,
+        "y": 1065.9102
       }
     },
     {
+      "id": "public.milestones",
       "schema": "public",
       "name": "milestones",
       "columns": [
@@ -5121,32 +4624,23 @@
             "schema": "public",
             "name": "projects"
           },
+          "refTableId": "public.projects",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 1007.11285
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 1471.5688
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 1889.0352
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 1889.0352
       }
     },
     {
+      "id": "public.card_milestones",
       "schema": "public",
       "name": "card_milestones",
       "columns": [
@@ -5201,12 +4695,12 @@
             "schema": "public",
             "name": "cards"
           },
+          "refTableId": "public.cards",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -5219,32 +4713,23 @@
             "schema": "public",
             "name": "milestones"
           },
+          "refTableId": "public.milestones",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2800.0,
-          "y": 905.11285
-        },
-        "keyOnly": {
-          "x": 2800.0,
-          "y": 1308.0688
-        },
-        "allFields": {
-          "x": 2800.0,
-          "y": 1680.1602
-        }
+      "position": {
+        "x": 2800.0,
+        "y": 1680.1602
       }
     },
     {
+      "id": "public.automations",
       "schema": "public",
       "name": "automations",
       "columns": [
@@ -5297,32 +4782,23 @@
             "schema": "public",
             "name": "boards"
           },
+          "refTableId": "public.boards",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2100.0,
-          "y": 992.02454
-        },
-        "keyOnly": {
-          "x": 2100.0,
-          "y": 1439.658
-        },
-        "allFields": {
-          "x": 2100.0,
-          "y": 1853.4167
-        }
+      "position": {
+        "x": 2100.0,
+        "y": 1853.4167
       }
     },
     {
+      "id": "public.channels",
       "schema": "public",
       "name": "channels",
       "columns": [
@@ -5370,32 +4846,23 @@
             "schema": "public",
             "name": "workspaces"
           },
+          "refTableId": "public.workspaces",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 1375.489
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 2056.218
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 2587.3232
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 2587.3232
       }
     },
     {
+      "id": "public.channel_members",
       "schema": "public",
       "name": "channel_members",
       "columns": [
@@ -5450,12 +4917,12 @@
             "schema": "public",
             "name": "channels"
           },
+          "refTableId": "public.channels",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -5468,32 +4935,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 1314.5029
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 1938.6766
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 2514.5154
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 2514.5154
       }
     },
     {
+      "id": "public.messages",
       "schema": "public",
       "name": "messages",
       "columns": [
@@ -5565,12 +5023,12 @@
             "schema": "public",
             "name": "channels"
           },
+          "refTableId": "public.channels",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -5583,12 +5041,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -5601,32 +5059,23 @@
             "schema": "public",
             "name": "threads"
           },
+          "refTableId": "public.threads",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2100.0,
-          "y": 1398.2379
-        },
-        "keyOnly": {
-          "x": 2100.0,
-          "y": 2081.0063
-        },
-        "allFields": {
-          "x": 2100.0,
-          "y": 2678.5977
-        }
+      "position": {
+        "x": 2100.0,
+        "y": 2678.5977
       }
     },
     {
+      "id": "public.threads",
       "schema": "public",
       "name": "threads",
       "columns": [
@@ -5674,32 +5123,23 @@
             "schema": "public",
             "name": "channels"
           },
+          "refTableId": "public.channels",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 1510.5029
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 2290.6768
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 2910.5154
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 2910.5154
       }
     },
     {
+      "id": "public.message_reactions",
       "schema": "public",
       "name": "message_reactions",
       "columns": [
@@ -5759,12 +5199,12 @@
             "schema": "public",
             "name": "messages"
           },
+          "refTableId": "public.messages",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -5777,32 +5217,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 1272.7378
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 1877.2563
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 2430.8477
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 2430.8477
       }
     },
     {
+      "id": "public.mentions",
       "schema": "public",
       "name": "mentions",
       "columns": [
@@ -5857,12 +5288,12 @@
             "schema": "public",
             "name": "messages"
           },
+          "refTableId": "public.messages",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -5875,32 +5306,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 1374.7379
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 2046.2563
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 2643.8477
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 2643.8477
       }
     },
     {
+      "id": "public.read_receipts",
       "schema": "public",
       "name": "read_receipts",
       "columns": [
@@ -5960,12 +5382,12 @@
             "schema": "public",
             "name": "messages"
           },
+          "refTableId": "public.messages",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -5978,32 +5400,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 1481.3052
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 2224.1172
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 2834.8477
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 2834.8477
       }
     },
     {
+      "id": "public.notifications",
       "schema": "public",
       "name": "notifications",
       "columns": [
@@ -6068,12 +5481,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -6086,32 +5499,23 @@
             "schema": "public",
             "name": "channels"
           },
+          "refTableId": "public.channels",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 1848.0181
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 2804.972
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 3515.3083
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 3515.3083
       }
     },
     {
+      "id": "public.notification_preferences",
       "schema": "public",
       "name": "notification_preferences",
       "columns": [
@@ -6164,32 +5568,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 469.7744
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 723.28284
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 906.04175
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 906.04175
       }
     },
     {
+      "id": "public.email_deliveries",
       "schema": "public",
       "name": "email_deliveries",
       "columns": [
@@ -6249,12 +5644,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -6267,32 +5662,23 @@
             "schema": "public",
             "name": "email_templates"
           },
+          "refTableId": "public.email_templates",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 2876.391
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 4464.0596
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 5701.698
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 5701.698
       }
     },
     {
+      "id": "public.email_templates",
       "schema": "public",
       "name": "email_templates",
       "columns": [
@@ -6329,22 +5715,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 2876.391
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 4486.0596
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 5712.698
-        }
+      "fks": [],
+      "position": {
+        "x": 1050.0,
+        "y": 5712.698
       }
     },
     {
+      "id": "public.integrations",
       "schema": "public",
       "name": "integrations",
       "columns": [
@@ -6392,32 +5770,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 2151.4966
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 3312.6157
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 4154.5947
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 4154.5947
       }
     },
     {
+      "id": "public.integration_configs",
       "schema": "public",
       "name": "integration_configs",
       "columns": [
@@ -6470,32 +5839,23 @@
             "schema": "public",
             "name": "integrations"
           },
+          "refTableId": "public.integrations",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 2202.4966
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 3391.6157
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 4250.0947
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 4250.0947
       }
     },
     {
+      "id": "public.webhooks",
       "schema": "public",
       "name": "webhooks",
       "columns": [
@@ -6555,12 +5915,12 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -6573,32 +5933,23 @@
             "schema": "public",
             "name": "integrations"
           },
+          "refTableId": "public.integrations",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 2100.4966
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 3222.6157
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 4037.0947
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 4037.0947
       }
     },
     {
+      "id": "public.webhook_deliveries",
       "schema": "public",
       "name": "webhook_deliveries",
       "columns": [
@@ -6651,32 +6002,23 @@
             "schema": "public",
             "name": "webhooks"
           },
+          "refTableId": "public.webhooks",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 2256.018
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 3488.722
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 4367.3086
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 4367.3086
       }
     },
     {
+      "id": "public.webhook_events",
       "schema": "public",
       "name": "webhook_events",
       "columns": [
@@ -6731,12 +6073,12 @@
             "schema": "public",
             "name": "webhooks"
           },
+          "refTableId": "public.webhooks",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -6749,32 +6091,23 @@
             "schema": "public",
             "name": "event_types"
           },
+          "refTableId": "public.event_types",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 2460.018
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 3782.722
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 4815.3086
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 4815.3086
       }
     },
     {
+      "id": "public.event_types",
       "schema": "public",
       "name": "event_types",
       "columns": [
@@ -6806,22 +6139,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 2323.9966
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 3613.3657
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 4548.8447
-        }
+      "fks": [],
+      "position": {
+        "x": 1050.0,
+        "y": 4548.8447
       }
     },
     {
+      "id": "public.imports",
       "schema": "public",
       "name": "imports",
       "columns": [
@@ -6874,32 +6199,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 2425.9966
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 3738.3657
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 4717.8447
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 4717.8447
       }
     },
     {
+      "id": "public.import_rows",
       "schema": "public",
       "name": "import_rows",
       "columns": [
@@ -6952,32 +6268,23 @@
             "schema": "public",
             "name": "imports"
           },
+          "refTableId": "public.imports",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 2398.4966
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 3721.6157
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 4690.0947
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 4690.0947
       }
     },
     {
+      "id": "public.exports",
       "schema": "public",
       "name": "exports",
       "columns": [
@@ -7044,12 +6351,12 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         },
@@ -7062,12 +6369,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -7080,32 +6387,23 @@
             "schema": "public",
             "name": "blobs"
           },
+          "refTableId": "public.blobs",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 273.7744
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 393.2827
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 488.04175
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 488.04175
       }
     },
     {
+      "id": "audit.audit_logs",
       "schema": "audit",
       "name": "audit_logs",
       "columns": [
@@ -7177,12 +6475,12 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -7195,12 +6493,12 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -7213,32 +6511,23 @@
             "schema": "public",
             "name": "event_types"
           },
+          "refTableId": "public.event_types",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 2304.4966
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 3538.6157
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 4463.0947
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 4463.0947
       }
     },
     {
+      "id": "audit.audit_changes",
       "schema": "audit",
       "name": "audit_changes",
       "columns": [
@@ -7296,32 +6585,23 @@
             "schema": "audit",
             "name": "audit_logs"
           },
+          "refTableId": "audit.audit_logs",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 2358.018
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 3635.722
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 4580.3086
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 4580.3086
       }
     },
     {
+      "id": "audit.login_attempts",
       "schema": "audit",
       "name": "login_attempts",
       "columns": [
@@ -7374,32 +6654,23 @@
             "schema": "public",
             "name": "users"
           },
+          "refTableId": "public.users",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1400.0,
-          "y": 601.7745
-        },
-        "keyOnly": {
-          "x": 1400.0,
-          "y": 900.28284
-        },
-        "allFields": {
-          "x": 1400.0,
-          "y": 1149.0417
-        }
+      "position": {
+        "x": 1400.0,
+        "y": 1149.0417
       }
     },
     {
+      "id": "audit.security_alerts",
       "schema": "audit",
       "name": "security_alerts",
       "columns": [
@@ -7459,12 +6730,12 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -7477,32 +6748,23 @@
             "schema": "audit",
             "name": "audit_logs"
           },
+          "refTableId": "audit.audit_logs",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 2585.518
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 3983.7217
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 5065.8086
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 5065.8086
       }
     },
     {
+      "id": "ops.jobs",
       "schema": "ops",
       "name": "jobs",
       "columns": [
@@ -7533,25 +6795,18 @@
           "default": "now()"
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 3530.0,
-          "y": 51.0
-        },
-        "keyOnly": {
-          "x": 3530.0,
-          "y": 84.5
-        },
-        "allFields": {
-          "x": 3530.0,
-          "y": 106.5
-        }
+      "fks": [],
+      "position": {
+        "x": 3530.0,
+        "y": 106.5
       }
     },
     {
+      "id": "ops.job_attempts",
       "schema": "ops",
       "name": "job_attempts",
       "columns": [
@@ -7604,32 +6859,23 @@
             "schema": "ops",
             "name": "jobs"
           },
+          "refTableId": "ops.jobs",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 3880.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 3880.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 3880.0,
-          "y": 0.0
-        }
+      "position": {
+        "x": 3880.0,
+        "y": 0.0
       }
     },
     {
+      "id": "ops.schedules",
       "schema": "ops",
       "name": "schedules",
       "columns": [
@@ -7682,32 +6928,23 @@
             "schema": "ops",
             "name": "jobs"
           },
+          "refTableId": "ops.jobs",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 3880.0,
-          "y": 102.0
-        },
-        "keyOnly": {
-          "x": 3880.0,
-          "y": 147.0
-        },
-        "allFields": {
-          "x": 3880.0,
-          "y": 213.0
-        }
+      "position": {
+        "x": 3880.0,
+        "y": 213.0
       }
     },
     {
+      "id": "ops.feature_flags",
       "schema": "ops",
       "name": "feature_flags",
       "columns": [
@@ -7767,12 +7004,12 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         },
@@ -7785,32 +7022,23 @@
             "schema": "billing",
             "name": "features"
           },
+          "refTableId": "billing.features",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 1132.8965
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 1787.5924
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 2256.5586
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 2256.5586
       }
     },
     {
+      "id": "ops.rate_limits",
       "schema": "ops",
       "name": "rate_limits",
       "columns": [
@@ -7863,32 +7091,23 @@
             "schema": "public",
             "name": "api_keys"
           },
+          "refTableId": "public.api_keys",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": true
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1750.0,
-          "y": 2154.018
-        },
-        "keyOnly": {
-          "x": 1750.0,
-          "y": 3341.722
-        },
-        "allFields": {
-          "x": 1750.0,
-          "y": 4154.3086
-        }
+      "position": {
+        "x": 1750.0,
+        "y": 4154.3086
       }
     },
     {
+      "id": "ops.service_incidents",
       "schema": "ops",
       "name": "service_incidents",
       "columns": [
@@ -7914,25 +7133,18 @@
           "default": "now()"
         }
       ],
+      "indexes": [],
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 4640.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 4640.0,
-          "y": 11.0
-        },
-        "allFields": {
-          "x": 4640.0,
-          "y": 0.0
-        }
+      "fks": [],
+      "position": {
+        "x": 4640.0,
+        "y": 0.0
       }
     },
     {
+      "id": "ops.incident_updates",
       "schema": "ops",
       "name": "incident_updates",
       "columns": [
@@ -7980,32 +7192,23 @@
             "schema": "ops",
             "name": "service_incidents"
           },
+          "refTableId": "ops.service_incidents",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 4990.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 4990.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 4990.0,
-          "y": 0.0
-        }
+      "position": {
+        "x": 4990.0,
+        "y": 0.0
       }
     },
     {
+      "id": "ops.metrics_daily",
       "schema": "ops",
       "name": "metrics_daily",
       "columns": [
@@ -8058,32 +7261,23 @@
             "schema": "public",
             "name": "tenants"
           },
+          "refTableId": "public.tenants",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 893.5568
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 1391.8566
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 1730.8896
-        }
+      "position": {
+        "x": 1050.0,
+        "y": 1730.8896
       }
     },
     {
+      "id": "ops.search_indexes",
       "schema": "ops",
       "name": "search_indexes",
       "columns": [
@@ -8131,32 +7325,23 @@
             "schema": "public",
             "name": "documents"
           },
+          "refTableId": "public.documents",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 2450.0,
-          "y": 701.11285
-        },
-        "keyOnly": {
-          "x": 2450.0,
-          "y": 997.56885
-        },
-        "allFields": {
-          "x": 2450.0,
-          "y": 1272.0352
-        }
+      "position": {
+        "x": 2450.0,
+        "y": 1272.0352
       }
     },
     {
+      "id": "ops.cache_entries",
       "schema": "ops",
       "name": "cache_entries",
       "columns": [
@@ -8198,22 +7383,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 4260.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 4260.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 4260.0,
-          "y": 0.0
-        }
+      "fks": [],
+      "position": {
+        "x": 4260.0,
+        "y": 0.0
       }
     },
     {
+      "id": "ref.countries",
       "schema": "ref",
       "name": "countries",
       "columns": [
@@ -8250,22 +7427,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 0.0,
-          "y": 158.16858
-        },
-        "keyOnly": {
-          "x": 0.0,
-          "y": 301.9536
-        },
-        "allFields": {
-          "x": 0.0,
-          "y": 373.438
-        }
+      "fks": [],
+      "position": {
+        "x": 0.0,
+        "y": 373.438
       }
     },
     {
+      "id": "ref.currencies",
       "schema": "ref",
       "name": "currencies",
       "columns": [
@@ -8302,22 +7471,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 0.0,
-          "y": 1634.7559
-        },
-        "keyOnly": {
-          "x": 0.0,
-          "y": 2547.557
-        },
-        "allFields": {
-          "x": 0.0,
-          "y": 3177.5938
-        }
+      "fks": [],
+      "position": {
+        "x": 0.0,
+        "y": 3177.5938
       }
     },
     {
+      "id": "ref.locales",
       "schema": "ref",
       "name": "locales",
       "columns": [
@@ -8354,22 +7515,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 3528.161
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 5547.454
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 6976.373
-        }
+      "fks": [],
+      "position": {
+        "x": 1050.0,
+        "y": 6976.373
       }
     },
     {
+      "id": "ref.timezones",
       "schema": "ref",
       "name": "timezones",
       "columns": [
@@ -8406,22 +7559,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 1050.0,
-          "y": 3630.161
-        },
-        "keyOnly": {
-          "x": 1050.0,
-          "y": 5672.454
-        },
-        "allFields": {
-          "x": 1050.0,
-          "y": 7167.373
-        }
+      "fks": [],
+      "position": {
+        "x": 1050.0,
+        "y": 7167.373
       }
     },
     {
+      "id": "ref.holidays",
       "schema": "ref",
       "name": "holidays",
       "columns": [
@@ -8474,32 +7619,23 @@
             "schema": "ref",
             "name": "countries"
           },
+          "refTableId": "ref.countries",
           "refColumns": [
             "id"
           ],
           "onDelete": "noAction",
           "onUpdate": "noAction",
-          "inferred": false,
           "cardinality": "manyToOne",
           "optional": false
         }
       ],
-      "positions": {
-        "tableName": {
-          "x": 350.0,
-          "y": 111.16858
-        },
-        "keyOnly": {
-          "x": 350.0,
-          "y": 221.45361
-        },
-        "allFields": {
-          "x": 350.0,
-          "y": 259.938
-        }
+      "position": {
+        "x": 350.0,
+        "y": 259.938
       }
     },
     {
+      "id": "ref.industries",
       "schema": "ref",
       "name": "industries",
       "columns": [
@@ -8531,22 +7667,14 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 5750.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 5750.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 5750.0,
-          "y": 0.0
-        }
+      "fks": [],
+      "position": {
+        "x": 5750.0,
+        "y": 0.0
       }
     },
     {
+      "id": "ref.company_sizes",
       "schema": "ref",
       "name": "company_sizes",
       "columns": [
@@ -8583,20 +7711,12 @@
       "pk": [
         "id"
       ],
-      "positions": {
-        "tableName": {
-          "x": 5370.0,
-          "y": 0.0
-        },
-        "keyOnly": {
-          "x": 5370.0,
-          "y": 0.0
-        },
-        "allFields": {
-          "x": 5370.0,
-          "y": 0.0
-        }
+      "fks": [],
+      "position": {
+        "x": 5370.0,
+        "y": 0.0
       }
     }
-  ]
+  ],
+  "enums": []
 }

@@ -3,7 +3,7 @@ source: crates/craber-core/tests/flows_wire_format.rs
 expression: sample()
 ---
 {
-  "flowsVersion": 1,
+  "flowsVersion": 2,
   "workflows": [
     {
       "name": "checkout",
@@ -22,7 +22,8 @@ expression: sample()
               "columns": [
                 "id",
                 "user_id"
-              ]
+              ],
+              "values": []
             },
             {
               "table": {
@@ -31,7 +32,8 @@ expression: sample()
               "access": "read",
               "columns": [
                 "id"
-              ]
+              ],
+              "values": []
             }
           ],
           "joins": [
@@ -60,9 +62,13 @@ expression: sample()
                 "schema": "public",
                 "name": "orders"
               },
-              "access": "delete"
+              "tableId": "public.orders",
+              "access": "delete",
+              "columns": [],
+              "values": []
             }
-          ]
+          ],
+          "joins": []
         },
         {
           "kind": "update",
@@ -90,7 +96,8 @@ expression: sample()
                 }
               ]
             }
-          ]
+          ],
+          "joins": []
         }
       ]
     }

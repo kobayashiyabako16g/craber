@@ -37,7 +37,7 @@ export function App() {
 
   return (
     <ReactFlowProvider>
-      <Diagram schema={schema} workflows={workflows} initial={forTables(initial, schema.tables ?? [])} />
+      <Diagram schema={schema} workflows={workflows} initial={forTables(initial, schema.tables)} />
     </ReactFlowProvider>
   );
 }

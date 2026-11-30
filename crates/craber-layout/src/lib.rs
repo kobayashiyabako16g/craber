@@ -5,13 +5,11 @@
 //! the WASM demo — draws the same diagram, and the frontend never re-lays-out
 //! on load.
 
+//!
+//! There is one layout and so no trait over it: an abstraction with a single
+//! implementor only added an import to every caller. A second algorithm is the
+//! time to find out what the two have in common.
+
 mod sugiyama;
 
-use craber_core::Schema;
-
 pub use sugiyama::SugiyamaLayout;
-
-/// Assigns a [`Position`](craber_core::Position) to every table in a schema.
-pub trait Layout {
-    fn apply(&self, schema: &mut Schema);
-}

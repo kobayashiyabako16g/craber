@@ -26,7 +26,7 @@ export function TableNode({ data, selected }: NodeProps<TableNodeType>) {
   const { table, anchors, litColumns, matchColumns, related, access, values } = data;
   const pk = primaryKeyColumns(table);
   const fk = foreignKeyColumns(table);
-  const columns = table.columns ?? [];
+  const columns = table.columns;
 
   return (
     <div

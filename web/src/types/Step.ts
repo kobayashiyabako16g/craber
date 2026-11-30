@@ -18,4 +18,4 @@ description?: string | null,
  * source and pretty-printed, so it is laid out over lines the same way
  * however it was written.
  */
-sql: string, touches?: Array<Touch>, joins?: Array<Join>, };
+sql: string, touches: Array<Touch>, joins: Array<Join>, };

@@ -196,6 +196,7 @@ impl StepBuilder {
             .filter_map(|column| name_parts(column).pop())
             .map(|column| ColumnRef {
                 table: table.clone(),
+                table_id: None,
                 column,
             })
             .collect();
@@ -262,6 +263,7 @@ impl StepBuilder {
                 let column = match (parts.as_slice(), &target) {
                     ([column], Some(table)) => Some(ColumnRef {
                         table: table.clone(),
+                        table_id: None,
                         column: column.clone(),
                     }),
                     _ => scope.column(&parts),
