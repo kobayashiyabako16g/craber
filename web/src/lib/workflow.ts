@@ -65,11 +65,11 @@ export function stepLit(step: Step, relations: Relation[]): StepLit {
     const right = join.right.tableId;
     if (!left || !right) continue;
     for (const edge of relations) {
+      // Any pair of a composite key will do: `ON` names them one at a time.
       const along = (a: string, aColumn: string, b: string, bColumn: string) =>
         edge.source === a &&
-        edge.data?.sourceColumn === aColumn &&
         edge.target === b &&
-        edge.data.targetColumn === bColumn;
+        (edge.data?.joins ?? []).some((pair) => pair.source === aColumn && pair.target === bColumn);
       if (
         along(left, join.left.column, right, join.right.column) ||
         along(right, join.right.column, left, join.left.column)

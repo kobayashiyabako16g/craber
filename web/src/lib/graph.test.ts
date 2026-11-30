@@ -96,6 +96,34 @@ describe("toEdges", () => {
     expect([relation.data?.sourceColumn, relation.data?.targetColumn]).toEqual(["user_id", "id"]);
   });
 
+  /**
+   * A composite key is one line, attached at its first pair — but it joins all
+   * of them, and only reading the first used to light, list and match half a
+   * relationship.
+   */
+  it("keeps every pair of a composite key, and anchors on the first", () => {
+    const tables = [
+      table("users", { columns: columns("tenant_id", "id"), pk: ["tenant_id", "id"] }),
+      table("orders", {
+        columns: columns("tenant_id", "user_id"),
+        fks: [fk({ columns: ["tenant_id", "user_id"], refColumns: ["tenant_id", "id"] })],
+      }),
+    ];
+    const edges = toEdges(tables, 0);
+    expect(edges[0]?.data?.joins).toEqual([
+      { source: "tenant_id", target: "tenant_id" },
+      { source: "user_id", target: "id" },
+    ]);
+    expect([edges[0]?.data?.sourceColumn, edges[0]?.data?.targetColumn]).toEqual(["tenant_id", "tenant_id"]);
+
+    const lit = litRelations(edges, ["orders", null]);
+    expect([...(lit.columns.get("orders") ?? [])]).toEqual(["tenant_id", "user_id"]);
+    expect([...(lit.columns.get("users") ?? [])]).toEqual(["tenant_id", "id"]);
+
+    const [listed] = relationshipsOf("orders", edges, tableIndex(tables));
+    expect([listed?.from, listed?.to]).toEqual(["orders.(tenant_id, user_id)", "users.(tenant_id, id)"]);
+  });
+
   it("attaches to the node's middle when a column is not one the node draws", () => {
     expect(edge({ columns: ["ghost"] }).data?.sourceColumn).toBe("");
   });
