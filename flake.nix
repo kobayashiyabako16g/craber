@@ -95,7 +95,7 @@
             # Mandatory, and 4 specifically: 1 and 2 were removed in nixpkgs
             # 26.11 and 3 is rejected outright for pnpm_11 and newer.
             fetcherVersion = 4;
-            hash = "sha256-Umsm7p4We4JCLlaztkGmK+pmxq/rL/akSaxTbGuYh5c=";
+            hash = "sha256-d2pH8M6dMyIhXcmJyWog0uO7r5Wkt7ArLfHtszJnDxw=";
           };
 
           buildPhase = ''
