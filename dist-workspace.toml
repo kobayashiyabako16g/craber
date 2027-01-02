@@ -48,14 +48,15 @@ github-build-setup = "../build-setup.yml"
 # after the release exists — there is no way to order one after the other.
 publish-jobs = ["homebrew", "./publish-crates", "./publish-docker"]
 
-# Builds the full matrix on pull requests and attaches the artifacts to the run,
-# which is the only way to exercise this pipeline without cutting a release.
-#
-# This is not a permanent setting. It means every pull request compiles all four
-# targets, and on a private repository the macOS leg bills at ten times the rate.
-# Set it back to "plan" — plan only, no builds — once the pipeline has been seen
-# to work end to end.
-pr-run-mode = "upload"
+# Pull requests only run `dist plan`; the build matrix runs on tags alone.
+# "upload" built all four targets on every pull request, and the macOS arm64 leg
+# often waits for a hosted runner until GitHub gives up on it, failing Renovate
+# PRs that changed nothing in the release. Switch to "upload" temporarily when a
+# change to this pipeline needs the builds exercised without cutting a release.
+pr-run-mode = "plan"
+# dist turns build caching on by default only under "upload"; keep it for the
+# tag builds.
+cache-builds = true
 
 # dist gives custom publish jobs `id-token: write` and `packages: write` by
 # default, and a job that names any permission gets `none` for every one it does
