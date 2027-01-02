@@ -113,10 +113,11 @@ binary whose `--version` disagrees with its filename:
 $ git tag v0.1.0 && git push origin v0.1.0
 ```
 
-Pull requests run the whole build matrix and attach the artifacts to the run
-(`pr-run-mode = "upload"` in `dist-workspace.toml`), which is how to exercise the
-pipeline without releasing. **Download one of those binaries and run
-`craber build` against it.** A binary with no frontend compiled in still builds
+Pull requests run only `dist plan` (`pr-run-mode = "plan"` in
+`dist-workspace.toml`); the build matrix runs on tags. To exercise the pipeline
+without releasing, set it to `"upload"` temporarily on a branch: the pull request
+then builds every target and attaches the artifacts to the run. **Download one of
+those binaries and run `craber build` against it.** A binary with no frontend compiled in still builds
 and still installs; it only refuses at run time, and the Rust test for it passes
 by skipping.
 
